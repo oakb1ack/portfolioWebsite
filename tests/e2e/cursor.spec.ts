@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-// Open background is tested along the left margin; the spear on the right has its own grab cursor.
+// Open background is tested along the left margin; the weapon on the right has its own grab cursor.
 
 test('sword movement sheds embers that finish without blocking the page', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Effects are only enabled for a fine pointer with hover.');
@@ -118,11 +118,11 @@ test('quick strikes alternate direction, stay bounded, and clean up their artwor
   await page.mouse.up();
 });
 
-test('the spear shows a grab cursor and takes clicks without a slash', async ({ page, isMobile }) => {
+test('the weapon shows a grab cursor and takes clicks without a slash', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Effects are only enabled for a fine pointer with hover.');
   await page.goto('/');
-  const spear = page.locator('.spear-stage');
-  await expect(spear).toHaveCSS('cursor', 'grab');
-  await spear.click();
+  const weapon = page.locator('.weapon-stage');
+  await expect(weapon).toHaveCSS('cursor', 'grab');
+  await weapon.click();
   await expect(page.locator('.stygius-effects span')).toHaveCount(0);
 });

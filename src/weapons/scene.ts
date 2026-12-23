@@ -1,11 +1,11 @@
-// Draws the spear and the cavern behind it as text characters on one canvas.
-// The spear floats over a separate "stage" element, which also takes the input.
-import { materials, spear, spearLength, spearTip } from './model';
-import type { Vec3 } from './model';
+// Draws a weapon and the cavern behind it as text characters on one canvas.
+// The weapon floats over a separate "stage" element, which also takes the input.
+import { materials } from './mesh';
+import type { Vec3, Weapon } from './mesh';
 import { approach, cross, dot, fromVector, multiply, normalize, rotate, scaled, turn } from './rotation';
 import type { Quaternion } from './rotation';
 
-export interface SpearScene {
+export interface WeaponScene {
   setStage(stage: HTMLElement | null): void;
   destroy(): void;
 }
@@ -23,7 +23,7 @@ const subY = 3;
 const frameTime = 30;
 const waveLife = 1.5;
 const waveSpeed = 430;
-const thrustDelay = 220;
+const strikeDelay = 220;
 const maxSpin = 22;
 const light = normalize<Vec3>([-.45, .65, .72]);
 const highlight = normalize<Vec3>([light[0], light[1], light[2] + 1]);
@@ -57,7 +57,7 @@ function edgeGlyph(bits: number) {
   return top ? '"' : '_';
 }
 
-export function createSpearScene(canvas: HTMLCanvasElement): SpearScene | null {
+export function createWeaponScene(canvas: HTMLCanvasElement, weapon: Weapon): WeaponScene | null {
   const context = canvas.getContext('2d');
   const rock = document.createElement('canvas');
   const rockContext = rock.getContext('2d');
@@ -85,9 +85,9 @@ export function createSpearScene(canvas: HTMLCanvasElement): SpearScene | null {
   let clock = 0;
   let sway = 0;
   let idle = 9;
-  let sinceThrust = 9;
-  let thrustTimer: number | undefined;
-  const restingPose = () => multiply(fromVector([0, 0, lean]), multiply(fromVector([.22, 0, 0]), fromVector([0, Math.sin(sway) * .55, 0])));
+  let sinceStrike = 9;
+  let strikeTimer: number | undefined;
+  const restingPose = () => multiply(fromVector([0, 0, lean]), multiply(fromVector([weapon.pitch ?? .22, 0, 0]), fromVector([0, Math.sin(sway) * .55, 0])));
   let pose: Quaternion = restingPose();
   let spin: Vec3 = [0, 0, 0];
   let drag: Drag | null = null;
@@ -100,17 +100,21 @@ export function createSpearScene(canvas: HTMLCanvasElement): SpearScene | null {
   let visible = true;
 
   /* ---------- layout ---------- */
-  function placeSpear() {
+  function placeWeapon() {
     if (!stage) return;
     const box = canvas.getBoundingClientRect();
     const target = stage.getBoundingClientRect();
     area = { x: target.left - box.left, y: target.top - box.top, width: target.width, height: target.height };
     if (!area.width || !area.height) return;
-    lean = -Math.min(.78, Math.atan2(area.width * .9, area.height));
-    scale = Math.min(
-      area.width * .9 / (spearLength * Math.sin(-lean) + 2.4),
-      area.height * .9 / (spearLength * Math.cos(lean) + 2.4),
-    );
+    lean = weapon.lean ?? -Math.min(.78, Math.atan2(area.width * .9, area.height));
+    let reachX = 0;
+    let reachY = 0;
+    for (const { a, b, c } of weapon.triangles) for (const point of [a, b, c]) {
+      const [x, y] = rotate(fromVector([0, 0, lean]), point);
+      reachX = Math.max(reachX, Math.abs(x));
+      reachY = Math.max(reachY, Math.abs(y));
+    }
+    scale = Math.min(area.width / reachX, area.height / reachY) * .45;
   }
 
   function layout() {
@@ -137,21 +141,37 @@ export function createSpearScene(canvas: HTMLCanvasElement): SpearScene | null {
     depths = new Float32Array(samples);
     lights = new Float32Array(samples);
     surfaces = new Uint8Array(samples);
-    placeSpear();
+    placeWeapon();
     paintRock();
     draw();
   }
 
+  /* ---------- strikes ---------- */
+  /** How far through a strike the weapon is: drawn back, then past 1 at the hit, then settling to 0. */
+  function strikeAmount() {
+    const t = sinceStrike;
+    if (still || t > 1.4) return 0;
+    if (t < .14) return -.42 * Math.sin(t / .14 * Math.PI / 2);
+    if (t < .24) return -.42 + 1.42 * (t - .14) / .1;
+    return Math.exp(-(t - .24) * 5) * Math.cos((t - .24) * 7);
+  }
+  /** The pose as drawn, including any swing. */
+  function currentPose() {
+    return weapon.strike.kind === 'swing' ? turn(pose, [0, 0, weapon.strike.angle * strikeAmount()]) : pose;
+  }
+  /** Where a loosed arrow is along its flight, or null while it is out of sight. */
+  function shotOffset(): Vec3 | null {
+    if (weapon.strike.kind !== 'shoot' || still || sinceStrike > 1.5) return [0, 0, 0];
+    const t = sinceStrike;
+    if (t < .2) return scaled(weapon.strike.by, -1.8 * Math.sin(t / .2 * Math.PI / 2));
+    if (t < .75) return scaled(weapon.strike.by, -1.8 + (t - .2) * 75);
+    // A new arrow slides into place from behind the string.
+    return t < 1.1 ? null : scaled(weapon.strike.by, -5 * (1 - (t - 1.1) / .4) ** 2);
+  }
+
   /* ---------- projection ---------- */
   function centre(): Vec3 {
-    const t = sinceThrust;
-    let push = 0;
-    if (!still && t < 1.1) {
-      if (t < .14) push = -1.6 * Math.sin(t / .14 * Math.PI / 2);
-      else if (t < .24) push = -1.6 + 5.4 * (t - .14) / .1;
-      else push = 3.8 * Math.exp(-(t - .24) * 5) * Math.cos((t - .24) * 7);
-    }
-    const [x, y, z] = rotate(pose, [0, push, 0]);
+    const [x, y, z] = weapon.strike.kind === 'push' ? rotate(pose, scaled(weapon.strike.by, strikeAmount())) : [0, 0, 0];
     const bob = still ? 0 : Math.sin(clock * 1.3) * 4;
     return [area.x + area.width / 2 + x * scale, area.y + area.height / 2 - y * scale + bob, z];
   }
@@ -159,19 +179,24 @@ export function createSpearScene(canvas: HTMLCanvasElement): SpearScene | null {
     const perspective = 34 / (34 - point[2] - origin[2]);
     return [origin[0] + point[0] * scale * perspective, origin[1] - point[1] * scale * perspective, point[2] + origin[2]];
   }
-  const tipPosition = () => project(rotate(pose, spearTip), centre());
+  const positionOf = (point: Vec3) => project(rotate(currentPose(), point), centre());
 
   function rasterize() {
     depths.fill(-Infinity);
     const origin = centre();
+    const view = currentPose();
+    const shot = shotOffset();
     const gridW = cols * subX;
     const gridH = rows * subY;
     const toX = subX / cellW;
     const toY = subY / cellH;
-    for (const triangle of spear) {
-      const a = rotate(pose, triangle.a);
-      const b = rotate(pose, triangle.b);
-      const c = rotate(pose, triangle.c);
+    const vertex = (point: Vec3, loose: boolean) =>
+      rotate(view, loose && shot ? [point[0] + shot[0], point[1] + shot[1], point[2] + shot[2]] : point);
+    for (const triangle of weapon.triangles) {
+      if (triangle.loose && !shot) continue;
+      const a = vertex(triangle.a, triangle.loose);
+      const b = vertex(triangle.b, triangle.loose);
+      const c = vertex(triangle.c, triangle.loose);
       const face = cross([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]]);
       if (Math.hypot(...face) < 1e-9) continue;
       const normal = scaled(normalize(face), face[2] < 0 ? -1 : 1);
@@ -277,7 +302,7 @@ export function createSpearScene(canvas: HTMLCanvasElement): SpearScene | null {
     }
   }
 
-  function drawSpear() {
+  function drawWeapon() {
     rasterize();
     const gridW = cols * subX;
     const pulse = still ? 1 : .88 + .12 * Math.sin(clock * 2.6);
@@ -304,7 +329,7 @@ export function createSpearScene(canvas: HTMLCanvasElement): SpearScene | null {
         x, y,
         glyph: count < 5 ? edgeGlyph(bits) : ramp[level],
         color: `rgb(${lit(r)},${lit(g)},${lit(b)})`,
-        // A faint fill keeps the spear solid instead of letting the rock show through.
+        // A faint fill keeps the weapon solid instead of letting the rock show through.
         tint: count > 3 ? `rgb(${dim(r)},${dim(g)},${dim(b)})` : background,
       });
     }
@@ -327,7 +352,7 @@ export function createSpearScene(canvas: HTMLCanvasElement): SpearScene | null {
     drawLantern();
     drawWaves();
     drawEmbers();
-    if (stage) drawSpear();
+    if (stage) drawWeapon();
   }
 
   /* ---------- motion ---------- */
@@ -337,18 +362,22 @@ export function createSpearScene(canvas: HTMLCanvasElement): SpearScene | null {
 
   function step(dt: number) {
     clock += dt;
-    sinceThrust += dt;
+    sinceStrike += dt;
     if (stage && !drag) {
       const speed = Math.hypot(...spin);
       pose = turn(pose, scaled(spin, dt));
       spin = scaled(spin, Math.exp(-dt * (speed > 3 ? .75 : 1.5)));
       if (speed > 9 && Math.random() < speed * dt * 3) {
-        const [x, y] = tipPosition();
+        const [x, y] = positionOf(weapon.tips[Math.floor(Math.random() * weapon.tips.length)]);
         spark(x, y, (Math.random() - .5) * 160, (Math.random() - .5) * 160);
       }
       idle = speed < .5 ? idle + dt : 0;
       sway += dt * .55;
       if (idle > 1) pose = approach(pose, restingPose(), 1 - Math.exp(-dt * Math.min(6, (idle - 1) * 1.6)));
+    }
+    if (stage) for (const flame of weapon.flames ?? []) if (Math.random() < dt * 7) {
+      const [x, y] = positionOf(flame);
+      spark(x + (Math.random() - .5) * scale, y, (Math.random() - .5) * 30, -40 - Math.random() * 40);
     }
     if (Math.random() < dt * 5) spark(Math.random() * width, height * (.6 + Math.random() * .4), 0, -18 - Math.random() * 26);
     for (const ember of embers) {
@@ -379,7 +408,7 @@ export function createSpearScene(canvas: HTMLCanvasElement): SpearScene | null {
   }
 
   /* ---------- input ---------- */
-  // A virtual trackball: the part of the spear under the pointer follows the hand.
+  // A virtual trackball: the part of the weapon under the pointer follows the hand.
   function ballPoint(event: PointerEvent): Vec3 {
     const box = canvas.getBoundingClientRect();
     const radius = Math.min(area.width, area.height) * .48;
@@ -389,26 +418,28 @@ export function createSpearScene(canvas: HTMLCanvasElement): SpearScene | null {
     return normalize<Vec3>([x, y, d < .5 ? Math.sqrt(1 - d) : .5 / Math.sqrt(d)]);
   }
 
-  function thrust() {
+  function strike() {
     if (still) return;
-    sinceThrust = 0;
+    sinceStrike = 0;
     idle = 0;
-    window.clearTimeout(thrustTimer);
-    thrustTimer = window.setTimeout(() => {
+    window.clearTimeout(strikeTimer);
+    strikeTimer = window.setTimeout(() => {
       if (!stage) return;
-      const [x, y] = tipPosition();
-      waves.push({ x, y, age: 0 });
+      const tips = weapon.tips.map(positionOf);
+      const middle = (axis: 0 | 1) => tips.reduce((sum, tip) => sum + tip[axis], 0) / tips.length;
+      waves.push({ x: middle(0), y: middle(1), age: 0 });
       for (let i = 0; i < 26; i++) {
+        const [x, y] = tips[i % tips.length];
         const angle = Math.random() * 2 * Math.PI;
         const speed = 60 + Math.random() * 200;
         spark(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed);
       }
-    }, thrustDelay);
+    }, strikeDelay);
   }
 
   function onPointerDown(event: PointerEvent) {
     if (event.button || drag) return;
-    placeSpear();
+    placeWeapon();
     stage?.setPointerCapture(event.pointerId);
     drag = { id: event.pointerId, ball: ballPoint(event), time: event.timeStamp, start: event.timeStamp, x: event.clientX, y: event.clientY, moved: false };
     spin = [0, 0, 0];
@@ -440,7 +471,7 @@ export function createSpearScene(canvas: HTMLCanvasElement): SpearScene | null {
     if (still || event.timeStamp - time > 90) spin = [0, 0, 0];
     const speed = Math.hypot(...spin);
     if (speed > maxSpin) spin = scaled(spin, maxSpin / speed);
-    if (!moved && event.type === 'pointerup' && event.timeStamp - start < 350) thrust();
+    if (!moved && event.type === 'pointerup' && event.timeStamp - start < 350) strike();
   }
   function onPointerLeave() { lantern = null; }
   function onKeyDown(event: KeyboardEvent) {
@@ -455,7 +486,7 @@ export function createSpearScene(canvas: HTMLCanvasElement): SpearScene | null {
       } else spin = spin.map((value, i) => clamp(value + direction[i] * 2.5, -14, 14)) as Vec3;
     } else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      if (!event.repeat) thrust();
+      if (!event.repeat) strike();
     }
   }
 
@@ -463,7 +494,7 @@ export function createSpearScene(canvas: HTMLCanvasElement): SpearScene | null {
   const events = new AbortController();
   let stageEvents: AbortController | null = null;
   const resizeObserver = new ResizeObserver(layout);
-  const stageObserver = new ResizeObserver(() => { placeSpear(); if (still) { pose = restingPose(); draw(); } });
+  const stageObserver = new ResizeObserver(() => { placeWeapon(); if (still) { pose = restingPose(); draw(); } });
   const visibilityObserver = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; wake(); });
   resizeObserver.observe(canvas);
   visibilityObserver.observe(canvas);
@@ -499,14 +530,14 @@ export function createSpearScene(canvas: HTMLCanvasElement): SpearScene | null {
         stage.addEventListener('pointerleave', onPointerLeave, { signal });
         stage.addEventListener('keydown', onKeyDown, { signal });
         stageObserver.observe(stage);
-        placeSpear();
+        placeWeapon();
         pose = restingPose();
       }
       draw();
     },
     destroy() {
       cancelAnimationFrame(raf);
-      window.clearTimeout(thrustTimer);
+      window.clearTimeout(strikeTimer);
       events.abort();
       stageEvents?.abort();
       resizeObserver.disconnect();

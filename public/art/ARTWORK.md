@@ -1,10 +1,16 @@
 # Background artwork sources
 
-## Active background: Varatha in ASCII
+## Active background: ASCII weapons
 
-The site draws its background in code (`src/spear`): an interactive 3D spear and a
-cavern, rendered as text characters. The spear is modelled on Varatha, the Eternal
-Spear (Aspect of Zagreus) from Hades by Supergiant Games, which the caption credits.
+The site draws its background in code (`src/weapons`): a cavern and one of five
+interactive 3D weapons, rendered as text characters. They are modelled on weapons from
+Hades and Hades II by Supergiant Games, which the caption credits:
+
+- Varatha, the Eternal Spear (Aspect of Zagreus)
+- Zorephet, the Moonstone Axe (Aspect of Thanatos)
+- Ygnium, the Umbral Flames (Aspect of Melinoë)
+- Aegis, the Shield of Chaos (Aspect of Zeus)
+- Coronacht, the Heart-Seeker Bow (Aspect of Zagreus)
 
 No image in this folder is used by the site any more. The files and the source
 records below are kept from earlier backgrounds.
