@@ -7,15 +7,14 @@ import type { Quaternion } from './rotation';
 
 export interface SpearScene {
   setStage(stage: HTMLElement | null): void;
-  setMoonlit(moonlit: boolean): void;
   destroy(): void;
 }
 
-interface Ember { x: number; y: number; vx: number; vy: number; hot: boolean; life: number }
+interface Ember { x: number; y: number; vx: number; vy: number; life: number }
 interface Wave { x: number; y: number; age: number }
 interface Drag { id: number; ball: Vec3; time: number; start: number; x: number; y: number; moved: boolean }
 
-const background = '#050b0a';
+const background = '#05080d';
 const fontFamily = 'ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace';
 const ramp = ':;=+*oxa#%8@';
 // Every character cell is sampled as 2 × 3 sub-cells, so edges can pick a fitting glyph.
@@ -58,7 +57,7 @@ function edgeGlyph(bits: number) {
   return top ? '"' : '_';
 }
 
-export function createSpearScene(canvas: HTMLCanvasElement, startMoonlit: boolean): SpearScene | null {
+export function createSpearScene(canvas: HTMLCanvasElement): SpearScene | null {
   const context = canvas.getContext('2d');
   const rock = document.createElement('canvas');
   const rockContext = rock.getContext('2d');
@@ -82,8 +81,6 @@ export function createSpearScene(canvas: HTMLCanvasElement, startMoonlit: boolea
   let area = { x: 0, y: 0, width: 0, height: 0 };
   let scale = 30;
   let lean = -.7;
-  let moonTarget = startMoonlit ? 1 : 0;
-  let moon = moonTarget;
 
   let clock = 0;
   let sway = 0;
@@ -215,7 +212,7 @@ export function createSpearScene(canvas: HTMLCanvasElement, startMoonlit: boolea
   const waterline = () => Math.floor(rows * .86);
   function cavernColor(strength: number) {
     const k = .22 + Math.min(9, Math.floor(strength * 10)) * .085;
-    return `rgb(${Math.round((70 + moon * 70) * k)},${Math.round((190 - moon * 20) * k)},${Math.round((150 + moon * 85) * k)})`;
+    return `rgb(${Math.round(120 * k)},${Math.round(168 * k)},${Math.round(240 * k)})`;
   }
 
   // The rock never moves, so it is painted once and copied into each frame.
@@ -275,8 +272,7 @@ export function createSpearScene(canvas: HTMLCanvasElement, startMoonlit: boolea
 
   function drawEmbers() {
     for (const ember of embers) {
-      const color = moon > .5 ? '200,220,255' : ember.hot ? '246,207,131' : '120,240,120';
-      ctx.fillStyle = `rgba(${color},${Math.min(1, ember.life / .6) * .9})`;
+      ctx.fillStyle = `rgba(190,218,255,${Math.min(1, ember.life / .6) * .9})`;
       ctx.fillText(ember.life > 1 ? '*' : ember.life > .4 ? '+' : '.', cellX(Math.floor(ember.x / cellW)), cellY(Math.floor(ember.y / cellH)));
     }
   }
@@ -291,14 +287,14 @@ export function createSpearScene(canvas: HTMLCanvasElement, startMoonlit: boolea
       for (let j = 0; j < subY; j++) for (let k = 0; k < subX; k++) {
         const i = (y * subY + j) * gridW + x * subX + k;
         if (depths[i] === -Infinity) continue;
-        const { torch, moon: silver, glow } = materials[surfaces[i]];
+        const { color, glow } = materials[surfaces[i]];
         const value = Math.min(1.15, lights[i] * (1 - glow * .5) + glow * pulse);
         bits |= 1 << (j * subX + k);
         count++;
         brightness += value;
-        r += (torch[0] + (silver[0] - torch[0]) * moon) * value;
-        g += (torch[1] + (silver[1] - torch[1]) * moon) * value;
-        b += (torch[2] + (silver[2] - torch[2]) * moon) * value;
+        r += color[0] * value;
+        g += color[1] * value;
+        b += color[2] * value;
       }
       if (!count) continue;
       const level = clamp(Math.floor(brightness / count * ramp.length), 0, ramp.length - 1);
@@ -335,31 +331,26 @@ export function createSpearScene(canvas: HTMLCanvasElement, startMoonlit: boolea
   }
 
   /* ---------- motion ---------- */
-  function spark(x: number, y: number, vx: number, vy: number, hot: boolean) {
-    if (embers.length < 160) embers.push({ x, y, vx, vy, hot, life: .6 + Math.random() * 1.3 });
+  function spark(x: number, y: number, vx: number, vy: number) {
+    if (embers.length < 160) embers.push({ x, y, vx, vy, life: .6 + Math.random() * 1.3 });
   }
 
   function step(dt: number) {
     clock += dt;
     sinceThrust += dt;
-    if (moon !== moonTarget) {
-      moon += (moonTarget - moon) * (1 - Math.exp(-dt * 5));
-      if (Math.abs(moonTarget - moon) < .01) moon = moonTarget;
-      paintRock();
-    }
     if (stage && !drag) {
       const speed = Math.hypot(...spin);
       pose = turn(pose, scaled(spin, dt));
       spin = scaled(spin, Math.exp(-dt * (speed > 3 ? .75 : 1.5)));
       if (speed > 9 && Math.random() < speed * dt * 3) {
         const [x, y] = tipPosition();
-        spark(x, y, (Math.random() - .5) * 160, (Math.random() - .5) * 160, true);
+        spark(x, y, (Math.random() - .5) * 160, (Math.random() - .5) * 160);
       }
       idle = speed < .5 ? idle + dt : 0;
       sway += dt * .55;
       if (idle > 1) pose = approach(pose, restingPose(), 1 - Math.exp(-dt * Math.min(6, (idle - 1) * 1.6)));
     }
-    if (Math.random() < dt * 5) spark(Math.random() * width, height * (.6 + Math.random() * .4), 0, -18 - Math.random() * 26, Math.random() < .3);
+    if (Math.random() < dt * 5) spark(Math.random() * width, height * (.6 + Math.random() * .4), 0, -18 - Math.random() * 26);
     for (const ember of embers) {
       ember.x += (ember.vx + Math.sin(clock * 2 + ember.y * .03) * 8) * dt;
       ember.y += ember.vy * dt;
@@ -410,7 +401,7 @@ export function createSpearScene(canvas: HTMLCanvasElement, startMoonlit: boolea
       for (let i = 0; i < 26; i++) {
         const angle = Math.random() * 2 * Math.PI;
         const speed = 60 + Math.random() * 200;
-        spark(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, i % 2 === 0);
+        spark(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed);
       }
     }, thrustDelay);
   }
@@ -483,8 +474,6 @@ export function createSpearScene(canvas: HTMLCanvasElement, startMoonlit: boolea
       embers = [];
       waves = [];
       spin = [0, 0, 0];
-      moon = moonTarget;
-      paintRock();
       draw();
     } else wake();
   }, { signal: events.signal });
@@ -513,13 +502,6 @@ export function createSpearScene(canvas: HTMLCanvasElement, startMoonlit: boolea
         placeSpear();
         pose = restingPose();
       }
-      draw();
-    },
-    setMoonlit(moonlit) {
-      moonTarget = moonlit ? 1 : 0;
-      if (!still || moon === moonTarget) return;
-      moon = moonTarget;
-      paintRock();
       draw();
     },
     destroy() {

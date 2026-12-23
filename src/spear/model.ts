@@ -1,19 +1,19 @@
 // Varatha, the Eternal Spear (Aspect of Zagreus), as a small triangle mesh.
 // The shaft runs along y, with the blade at the top.
 export type Vec3 = [number, number, number];
-export interface Material { torch: Vec3; moon: Vec3; glow: number }
+export interface Material { color: Vec3; glow: number }
 export interface Triangle { a: Vec3; b: Vec3; c: Vec3; material: number }
 
 const palette = {
-  edge: { torch: [238, 252, 244], moon: [240, 246, 255], glow: .12 },
-  teal: { torch: [74, 166, 166], moon: [112, 136, 176], glow: 0 },
-  deep: { torch: [48, 110, 122], moon: [78, 96, 138], glow: 0 },
-  glow: { torch: [74, 240, 150], moon: [176, 214, 255], glow: .5 },
-  tip: { torch: [226, 246, 110], moon: [222, 236, 255], glow: .45 },
-  bone: { torch: [246, 234, 214], moon: [226, 232, 246], glow: .05 },
-  leaf: { torch: [250, 246, 216], moon: [234, 240, 255], glow: .18 },
-  steel: { torch: [166, 156, 174], moon: [150, 158, 184], glow: 0 },
-  lime: { torch: [134, 240, 50], moon: [160, 200, 255], glow: .4 },
+  edge: { color: [240, 246, 255], glow: .12 },
+  teal: { color: [112, 136, 176], glow: 0 },
+  deep: { color: [78, 96, 138], glow: 0 },
+  glow: { color: [176, 214, 255], glow: .5 },
+  tip: { color: [222, 236, 255], glow: .45 },
+  bone: { color: [226, 232, 246], glow: .05 },
+  leaf: { color: [234, 240, 255], glow: .18 },
+  steel: { color: [150, 158, 184], glow: 0 },
+  cap: { color: [160, 200, 255], glow: .4 },
 } satisfies Record<string, Material>;
 type MaterialName = keyof typeof palette;
 const names = Object.keys(palette) as MaterialName[];
@@ -87,8 +87,8 @@ function buildSpear(): Triangle[] {
   const profile: [number, number, MaterialName][] = [
     [-.05, .32, 'bone'], [-.8, .24, 'bone'], [-1.55, .32, 'steel'], [-1.75, .46, 'steel'], [-2, .5, 'steel'],
     [-2.25, .42, 'steel'], [-2.4, .2, 'bone'], [-4, .17, 'bone'], [-4.4, .33, 'bone'], [-4.75, .4, 'steel'],
-    [-4.95, .36, 'lime'], [-6, .16, 'bone'], [-6.25, .36, 'bone'], [-6.5, .38, 'steel'], [-7, .2, 'teal'],
-    [-7.8, .32, 'teal'], [-8.6, .52, 'deep'], [-8.8, .6, 'lime'], [-9.05, .56, 'lime'], [-9.3, .34, 'lime'], [-9.4, 0, 'lime'],
+    [-4.95, .36, 'cap'], [-6, .16, 'bone'], [-6.25, .36, 'bone'], [-6.5, .38, 'steel'], [-7, .2, 'teal'],
+    [-7.8, .32, 'teal'], [-8.6, .52, 'deep'], [-8.8, .6, 'cap'], [-9.05, .56, 'cap'], [-9.3, .34, 'cap'], [-9.4, 0, 'cap'],
   ];
   const sides = 14;
   const ring = (y: number, radius: number, k: number): Vec3 => {

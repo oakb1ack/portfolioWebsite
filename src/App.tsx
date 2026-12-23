@@ -18,8 +18,8 @@ import { TransitionSound } from './components/TransitionSound';
 
 const chapters = [
   { id: 'about', label: 'About', caption: 'Meet the mortal behind the work' },
-  { id: 'experience', label: 'Experience', caption: 'Work, research and projects' },
-  { id: 'blog', label: 'Blog', caption: 'Read the latest entries' },
+  { id: 'experience', label: 'Experience', caption: 'A record of the journey so far' },
+  { id: 'blog', label: 'Blog', caption: 'Notes from the journey' },
 ] as const;
 export default function App() {
   const { path, phase, direction, destination, curtain, goTo } = useChapterNavigation();
@@ -30,9 +30,7 @@ export default function App() {
   const isBlog = page === 'blog';
   const isMissing = page === 'not-found';
   const isContentPage = page !== 'home';
-  const [moonlit, setMoonlit] = useState(false);
   const [spearStage, setSpearStage] = useState<HTMLElement | null>(null);
-  const [returns, setReturns] = useState(0);
   const [selected, setSelected] = useState(0);
   const menu = useRef<HTMLElement>(null);
   const pageHeading = useRef<HTMLHeadingElement>(null);
@@ -49,7 +47,6 @@ export default function App() {
     if (phase !== 'idle') return;
     if (page !== 'home') pageHeading.current?.focus({ preventScroll: true });
     else if (previousPage.current !== 'home' || wasTransitioning) {
-      if (previousPage.current !== 'home') setReturns(count => count + 1);
       const previousLink = menu.current?.querySelector<HTMLAnchorElement>(`a[href="/${previousPage.current}"]`);
       const selectedLink = menu.current?.querySelector<HTMLAnchorElement>('.menu-item.selected');
       (previousLink ?? selectedLink)?.focus({ preventScroll: true });
@@ -80,15 +77,15 @@ export default function App() {
 
   return (
     <>
-    <div className={`title-screen tartarus-screen${isContentPage ? ' about-screen' : ''}${isExperience ? ' experience-screen' : ''}${isBlog || isMissing ? ' blog-screen' : ''}`} data-moonlit={moonlit} inert={phase !== 'idle'} data-transition-phase={phase} data-transition-direction={direction}>
-      <ArtworkBackground moonlit={moonlit} stage={spearStage} />
+    <div className={`title-screen tartarus-screen${isContentPage ? ' about-screen' : ''}${isExperience ? ' experience-screen' : ''}${isBlog || isMissing ? ' blog-screen' : ''}`} inert={phase !== 'idle'} data-transition-phase={phase} data-transition-direction={direction}>
+      <ArtworkBackground stage={spearStage} />
       <div className="screen-shade" aria-hidden="true" />
       {isAbout ? (
         <main className="about-page" key="about">
-          <nav className="about-navigation" aria-label="About navigation">
-            <a className="back-button" href="/" onClick={event => navigate(event, '/')}><span aria-hidden="true">←</span> Return to menu</a>
+          <div className="about-navigation">
+            <a className="back-button" href="/" onClick={event => navigate(event, '/')}>← Return to menu</a>
             <span className="about-page-label">About</span>
-          </nav>
+          </div>
           <article className="about-dialogue" aria-labelledby="about-name">
             <header className="about-speaker">
               <CrimsonBranch />
@@ -124,20 +121,23 @@ export default function App() {
         </main>
       ) : isExperience ? <ExperiencePage headingRef={pageHeading} onReturn={event => navigate(event, '/')} /> : isBlog ? <BlogPage key={path} posts={posts} slug={path === '/blog' ? undefined : path.slice('/blog/'.length)} headingRef={pageHeading} onNavigate={navigate} /> : isMissing ? <NotFoundPage headingRef={pageHeading} onReturn={event => navigate(event, '/')} /> : <><main className="main-menu page-enter" key="home">
         <div className="title-lockup">
-          <button type="button" className="moon-seal" aria-label="Moonlit realm" aria-pressed={moonlit}
-            title={moonlit ? 'Light the torches' : 'Invoke the moon'} onClick={() => setMoonlit(value => !value)} />
-          <h1 aria-label={site.name}><span className="title-emblem">Ali</span><span className="title-surname">Alfridawi</span></h1>
-          <p className="occupation">Electrical Engineering &amp; Mathematics · UTA</p>
+          <h1 aria-label={site.name}>
+            <span className="title-emblem" aria-hidden="true">
+              <span className="logo-slice logo-top">Ali</span>
+              <span className="logo-slice logo-middle">Ali</span>
+              <span className="logo-slice logo-bottom">Ali</span>
+            </span>
+            <span className="title-surname" aria-hidden="true">Alfridawi</span>
+          </h1>
+          <p className="occupation">EE &amp; Math @ UTA</p>
         </div>
         <nav ref={menu} className="menu" aria-label="Portfolio menu" onKeyDown={moveSelection}>
           {chapters.map((item, index) => (
             <a key={item.id} href={`/${item.id}`} className={`menu-item ${selected === index ? 'selected' : ''}`} onMouseEnter={() => setSelected(index)} onFocus={() => setSelected(index)} onClick={event => navigate(event, `/${item.id}`)}>
-              <span>{item.label}</span>
+              <span className="menu-pointer" aria-hidden="true">»</span><span>{item.label}</span>
             </a>
           ))}
-          <p className="menu-caption" aria-live="polite">{moonlit && selected === 0 ? 'Death to Chronos.' :
-              returns > 0 && returns % 3 === 0 && selected === 0 ? 'Cerberus accepts your third visit. All three heads agree.' :
-              chapters[selected].caption}</p>
+          <p className="menu-caption" aria-live="polite">{chapters[selected].caption}</p>
         </nav>
       </main>
       <div ref={setSpearStage} className="spear-stage" role="button" tabIndex={0}
@@ -150,7 +150,7 @@ export default function App() {
           <MusicPlayer onPlaybackChange={setSoundEnabled} />
         </div>
       </footer>
-      <aside className="screen-credits" aria-label="Music credits">Music: <a href={music.source} target="_blank" rel="noreferrer">{music.title} — {music.artist} (incompetech.com)</a> · <a href={music.licenseUrl} target="_blank" rel="noreferrer">{music.license}</a></aside>
+      <p className="screen-credits">Music: <a href={music.source} target="_blank" rel="noreferrer">{music.title} — {music.artist} (incompetech.com)</a> · <a href={music.licenseUrl} target="_blank" rel="noreferrer">{music.license}</a></p>
     </div>
     <ChapterTransition curtainRef={curtain} phase={phase} direction={direction} destination={destination} articleTitle={posts.find(post => `/blog/${post.slug}` === destination)?.title} />
     <TransitionSound enabled={soundEnabled} phase={phase} />

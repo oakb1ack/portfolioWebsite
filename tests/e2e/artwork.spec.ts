@@ -39,10 +39,18 @@ test('the cavern stays mounted across navigation and the spear waits on the menu
   }
   await expect(page.locator('.menu')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Blog', exact: true })).toBeFocused();
-  await page.getByRole('link', { name: 'About', exact: true }).focus();
-  await expect(page.locator('.menu-caption')).toContainText('Cerberus');
   expect(requestedArt).toHaveLength(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('the menu, spear and caption fit within the screen', async ({ page }) => {
+  await page.goto('/');
+  // The screen clips its overflow, so check each part rather than the page width.
+  for (const selector of ['.title-lockup', '.menu', '.spear-stage', '.artwork-controls', '.screen-footer']) {
+    const box = (await page.locator(selector).boundingBox())!;
+    expect(box.x, selector).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width, selector).toBeLessThanOrEqual(page.viewportSize()!.width);
+  }
 });
 
 test('the scene animates by default', async ({ page }) => {
@@ -85,25 +93,4 @@ test('missing canvas support does not block the portfolio', async ({ page }) => 
   await expect(page.getByRole('heading', { name: 'Experience', exact: true })).toBeFocused();
   await page.getByRole('link', { name: 'Return to menu' }).click();
   await expect(page.getByRole('link', { name: 'Experience', exact: true })).toBeFocused();
-});
-
-test('the moon seal turns the scene silver and restores the torchlight', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  // Only the torchlit blade tip and pommel are yellow-green.
-  const limePixels = () => page.locator('.artwork-background canvas').evaluate((element: HTMLCanvasElement) => {
-    const { data } = element.getContext('2d')!.getImageData(0, 0, element.width, element.height);
-    let count = 0;
-    for (let i = 0; i < data.length; i += 4) if (data[i + 1] > 150 && data[i + 1] - data[i + 2] > 70) count++;
-    return count;
-  });
-  await expect.poll(limePixels).toBeGreaterThan(50);
-  const moon = page.getByRole('button', { name: 'Moonlit realm' });
-  await moon.click();
-  await expect(moon).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.menu-caption')).toHaveText('Death to Chronos.');
-  await expect.poll(limePixels).toBe(0);
-  await moon.press('Enter');
-  await expect(moon).toHaveAttribute('aria-pressed', 'false');
-  await expect.poll(limePixels).toBeGreaterThan(50);
 });

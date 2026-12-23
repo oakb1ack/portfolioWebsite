@@ -152,15 +152,15 @@ export function BlogPage({ posts, slug, headingRef, onNavigate }: BlogPageProps)
           {posts.length ? <ol className="blog-list">{posts.map((item, index) => (
             <li key={item.slug}>
               <article className={`blog-entry${item.slug === latestPublished ? ' blog-entry-latest' : ''}`}>
-                <div className="blog-entry-layout">
+                <a className="blog-entry-link" href={blogPath(item.slug)} aria-labelledby={`blog-title-${item.slug}`} onClick={event => onNavigate?.(event, blogPath(item.slug))}>
                   <div className="blog-entry-number" aria-hidden="true"><small>Note</small><span>{String(posts.length - index).padStart(2, '0')}</span><i>◆</i></div>
                   <div className="blog-entry-body">
                     <div className="blog-entry-topline"><PostMeta post={item} />{item.slug === latestPublished && <span className="blog-latest-label">Latest note</span>}</div>
-                    <h2 id={`blog-title-${item.slug}`}><a className="blog-entry-link" href={blogPath(item.slug)} onClick={event => onNavigate?.(event, blogPath(item.slug))}>{item.title}</a></h2>
+                    <h2 id={`blog-title-${item.slug}`}>{item.title}</h2>
                     <p className="blog-entry-description">{item.description}</p>
                     <div className="blog-entry-bottom"><Topics tags={item.tags} /><span className="blog-read-note">Read note <span aria-hidden="true">→</span></span></div>
                   </div>
-                </div>
+                </a>
               </article>
             </li>
           ))}</ol> : <div className="blog-empty"><p>The notebook is waiting for its first entry.</p><span>New notes will appear here.</span></div>}

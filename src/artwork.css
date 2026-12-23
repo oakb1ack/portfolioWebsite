@@ -1,8 +1,9 @@
-/* The ASCII cavern, the spear's stage and the matching interface palette. */
+/* The ASCII cavern, the spear's stage and the matching blue palette. */
+.tartarus-screen { background: #05080d; }
 .spear-stage {
-  position: relative;
-  z-index: 2;
-  min-width: 0;
+  position: absolute;
+  z-index: 3;
+  inset: 3% 3% 20% 50%;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
@@ -11,136 +12,48 @@
 /* Outranks the sword cursor used by other controls. */
 :root .title-screen .spear-stage { cursor: grab; }
 :root .title-screen .spear-stage:active { cursor: grabbing; }
-.title-screen:not(.about-screen) .spear-stage { grid-area: spear; }
 .title-screen:not(.about-screen) .screen-shade {
-  background: linear-gradient(90deg, #010807b3, #06141466 36%, transparent 56%), linear-gradient(0deg, #020706cc, transparent 24%);
+  background: linear-gradient(90deg, #03060cb3, #060c1466 36%, transparent 56%), linear-gradient(0deg, #02050acc, transparent 24%);
 }
 .artwork-location {
   margin: 0;
-  color: #d4c3a5;
+  color: #c4d8f2;
   font-family: var(--font-menu);
   font-size: 18px;
   font-weight: 800;
   letter-spacing: .12em;
   text-transform: uppercase;
 }
-.tartarus-screen { background: #080c0b; }
+.artwork-hint { margin: 4px 0 0; color: #b9c6d8; font-size: 12px; line-height: 1.6; text-shadow: 0 1px 5px #000; }
+.artwork-controls .artwork-credit { margin-top: 6px; color: #a3b1c4; }
+.artwork-controls .artwork-credit:hover { color: #d3e6ff; }
+.tartarus-screen .menu-item { color: #c6cfda; }
+.tartarus-screen .menu-item.selected {
+  color: #b0d6ff;
+  text-shadow: 0 3px 0 #0d1624, 0 0 24px #4b8fe044;
+}
+.tartarus-screen .menu-pointer,
+.tartarus-screen .menu-item:hover { color: #b0d6ff; }
+.tartarus-screen .menu-caption { border-top-color: #8fb8e830; color: #b3bfce; }
+.tartarus-screen .occupation { background: #cfdef0; color: #131c29; }
 .tartarus-screen .utility-link {
-  --utility-color: #decbb4;
-  --utility-background: #25231fe6;
-  --utility-border: #aa725966;
-  --utility-hover-background: #343025;
-  --utility-hover-color: #f3df9a;
+  --utility-color: #c3d3e6;
+  --utility-background: #141c28e6;
+  --utility-border: #6f93bd66;
+  --utility-hover-background: #1f2c40;
+  --utility-hover-color: #d3e6ff;
 }
-.tartarus-screen .music-toggle { color: #c4b49a; }
-.tartarus-screen :is(button, a):focus-visible { outline-color: #efb49e; }
-.tartarus-screen .utility-link:focus-visible { outline-color: #e6c875; }
+.tartarus-screen .music-toggle { color: #a9bbd1; }
+.tartarus-screen .music-toggle:is(:hover, [aria-pressed="true"]) { color: #d3e6ff; }
+.tartarus-screen :is(button, a, .spear-stage):focus-visible { outline-color: #9ecbff; }
+.spear-stage:focus-visible { outline: 2px solid; outline-offset: -4px; }
 
-/* The menu and its controls share one axis. The spear has its own stage and caption. */
-.title-screen:not(.about-screen) {
-  display: grid;
-  grid-template-rows: 1fr auto auto;
-  gap: 16px;
-  padding: 3vh 5vw max(20px, 3vh);
-  grid-template-columns: min(46vw, 640px) 1fr;
-  grid-template-areas: "menu spear" "tools art" "music art";
-}
-.main-menu { grid-area: menu; }
-.title-screen:not(.about-screen) .screen-footer { grid-area: tools; align-items: center; }
-.title-screen:not(.about-screen) .screen-credits { grid-area: music; }
-.title-screen:not(.about-screen) :is(.artwork-controls, .screen-footer, .screen-credits) {
-  position: relative;
-  inset: auto;
-  width: 100%;
-  max-width: none;
-  text-align: center;
-  margin: 0;
-}
-.title-screen:not(.about-screen) .artwork-controls {
-  grid-area: art;
-  text-align: right;
-  align-self: end;
-  padding-right: 18px;
-  border-right: 2px solid var(--gold);
-  text-shadow: 0 2px 5px #000;
-}
-.title-screen:not(.about-screen) .artwork-location {
-  color: var(--gold);
-  font: 900 clamp(20px, 1.7vw, 30px)/1.1 var(--font-title);
-  letter-spacing: .065em;
-  text-transform: none;
-}
-.title-screen:not(.about-screen) :is(.artwork-credit, .screen-credits) {
-  color: #d2cab9;
-  font: 400 clamp(11px, .85vw, 14px)/1.6 Inter, sans-serif;
-}
-.artwork-epithet, .artwork-hint { margin: 2px 0 0; color: #e8dfcb; font: 400 17px/1.4 Newsreader, Georgia, serif; }
-.artwork-hint { color: #d2cab9; font: 400 13px/1.6 Inter, sans-serif; }
-.title-screen:not(.about-screen) .artwork-credit { margin-top: 5px; display: inline-block; }
-.title-screen:not(.about-screen) .screen-credits a { text-decoration-color: #d2cab966; }
-.title-screen:not(.about-screen) :is(.artwork-credit, .screen-credits a):is(:hover,:focus-visible) {
-  color: var(--gold);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.tartarus-screen .footer-tools {
-  width: fit-content;
-  gap: clamp(10px, 1.2vw, 22px);
-}
-.tartarus-screen :is(.utility-link, .music-toggle) {
-  width: 44px;
-  min-height: 44px;
-  color: #ecdfc5;
-  background: #091512b3;
-  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
-  border-radius: 50%;
-  font-size: 24px;
-}
-.tartarus-screen .utility-link svg { width: 20px; height: 20px; }
-.tartarus-screen :is(.utility-link, .music-toggle):is(:hover, :focus-visible, [aria-pressed="true"]) {
-  color: #121712;
-  background: var(--gold);
-  border-color: var(--gold);
-  box-shadow: 0 0 15px color-mix(in srgb, var(--gold) 25%, transparent);
-}
-.tartarus-screen .music-label {
-  top: auto;
-  bottom: calc(100% + 6px);
-  font: 500 11px/1.4 Inter, sans-serif;
-  background: #071310;
-  color: #fff3d5;
-  padding: 4px 8px;
-}
 @media (max-width: 800px) {
-  .title-screen:not(.about-screen) {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 1fr auto auto auto;
-    grid-template-areas: "menu" "art" "tools" "music";
-    gap: 14px;
-    padding: max(16px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
-  }
   /* No room beside the menu, so the spear floats behind it and takes drags between the links. */
-  .title-screen:not(.about-screen) .spear-stage { grid-area: 1 / 1 / 3 / -1; margin-inline: -10px; }
+  .title-screen:not(.about-screen) { grid-template-columns: minmax(0, 1fr); }
+  .title-screen:not(.about-screen) > :is(.main-menu, .artwork-controls, .screen-footer, .screen-credits) { grid-column: 1; }
+  .spear-stage { position: relative; z-index: 2; inset: auto; grid-area: 1 / 1 / 3 / 2; margin-inline: -14px; }
   .main-menu { pointer-events: none; }
-  .main-menu :is(a, button) { pointer-events: auto; }
-  .main-menu .menu-item { width: fit-content; margin-inline: auto; }
-  .title-screen:not(.about-screen) .artwork-controls {
-    border: 0;
-    padding: 0;
-    text-align: center;
-  }
-  .title-screen:not(.about-screen) .screen-shade {
-    background: linear-gradient(#02080759, #02080773 55%, #020807bf);
-  }
-  .tartarus-screen .music-label { left: auto; right: 0; transform: none; }
-  .title-screen:not(.about-screen) .screen-credits { text-wrap: balance; }
-}
-@media (max-width: 800px) and (max-height: 660px) {
-  .title-screen:not(.about-screen) { gap: 9px; }
-  .main-menu { gap: 12px; }
-  .main-menu .title-emblem { font-size: 80px; }
-  .main-menu .title-surname { margin-top: 4px; }
-  .main-menu .occupation { margin-top: 8px; }
-  .main-menu .menu-item { min-height: 44px; }
-  .main-menu .menu-caption { margin-top: 6px; }
+  .main-menu a { pointer-events: auto; }
+  .title-screen:not(.about-screen) .screen-shade { background: linear-gradient(#02050a59, #02050a73 55%, #02050abf); }
 }
