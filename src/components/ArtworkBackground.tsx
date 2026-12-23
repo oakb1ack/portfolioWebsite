@@ -1,14 +1,30 @@
+import { useEffect, useRef } from 'react';
 import { artwork } from '../data/artwork';
+import { createSpearScene } from '../spear/scene';
+import type { SpearScene } from '../spear/scene';
 
-export function ArtworkBackground({ compactControls = false }: { compactControls?: boolean }) {
-  return <>
-    <div className="artwork-background" aria-hidden="true">
-      <img className="artwork-image active" src={artwork.src} alt=""
-        style={{ objectPosition: artwork.position }} fetchPriority="high" decoding="async" />
-    </div>
-    <aside className={`artwork-controls${compactControls ? ' artwork-controls-compact' : ''}`} aria-label="Background artwork">
-      <p className="artwork-location">{artwork.title}</p>
-      <a className="artwork-credit" href={artwork.source} target="_blank" rel="noreferrer">{artwork.credit}</a>
-    </aside>
-  </>;
+/** The ASCII cavern. The spear appears only while a stage element is given. */
+export function ArtworkBackground({ stage }: { stage: HTMLElement | null }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const scene = useRef<SpearScene | null>(null);
+
+  useEffect(() => {
+    if (!canvas.current) return;
+    scene.current = createSpearScene(canvas.current);
+    return () => {
+      scene.current?.destroy();
+      scene.current = null;
+    };
+  }, []);
+  useEffect(() => { scene.current?.setStage(stage); }, [stage]);
+
+  return <div className="artwork-background" aria-hidden="true"><canvas ref={canvas} className="artwork-canvas" /></div>;
+}
+
+export function ArtworkCaption() {
+  return <aside className="artwork-controls" aria-label="Background artwork">
+    <p className="artwork-location">{artwork.title}</p>
+    <p className="artwork-hint">{artwork.hint}</p>
+    <a className="artwork-credit" href={artwork.source} target="_blank" rel="noreferrer">{artwork.credit}</a>
+  </aside>;
 }

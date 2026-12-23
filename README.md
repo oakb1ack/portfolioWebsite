@@ -49,6 +49,7 @@ Set `draft: false` to publish; keep published filenames stable.
 
 ## Credits
 
-Tartarus artwork by Joanne Tran: [sources and reuse details](public/art/ARTWORK.md).
+ASCII spear and cavern: drawn in code in `src/spear`, modelled on Varatha from Hades by Supergiant Games.
+Earlier background images: [sources and reuse details](public/art/ARTWORK.md).
 Music: “Long Note Two” by Kevin MacLeod: [license and credits](public/music/MUSIC.md).
 This is an independent personal portfolio inspired by Hades.

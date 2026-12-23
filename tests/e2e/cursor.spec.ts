@@ -1,11 +1,13 @@
 import { expect, test } from '@playwright/test';
 
+// Open background is tested along the left margin; the spear on the right has its own grab cursor.
+
 test('sword movement sheds embers that finish without blocking the page', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Effects are only enabled for a fine pointer with hover.');
   await page.goto('/');
   const layer = page.locator('.stygius-effects');
-  await page.mouse.move(800, 300);
-  await page.mouse.move(920, 380, { steps: 10 });
+  await page.mouse.move(30, 200);
+  await page.mouse.move(30, 340, { steps: 10 });
   await expect(layer.locator('.stygius-mote').first()).toBeAttached();
   await expect(layer).toHaveCSS('pointer-events', 'none');
   await expect(page.locator('body')).toHaveCSS('cursor', /stygius\.svg.*3 3, default/);
@@ -13,7 +15,7 @@ test('sword movement sheds embers that finish without blocking the page', async 
 
   // Scrolling clears particles but movement on the same element resumes them.
   await page.evaluate(() => window.dispatchEvent(new Event('scroll')));
-  await page.mouse.move(1040, 400, { steps: 10 });
+  await page.mouse.move(30, 480, { steps: 10 });
   await expect(layer.locator('.stygius-mote').first()).toBeAttached();
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
   await expect(layer.locator('span')).toHaveCount(0);
@@ -47,7 +49,7 @@ test('controls pulse gold and clicking produces a slash while navigation still w
 test('changing to reduced motion clears live effects and preserves the sword', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Effects are only enabled for a fine pointer with hover.');
   await page.goto('/');
-  await page.mouse.move(850, 350);
+  await page.mouse.move(30, 350);
   await page.mouse.down();
   await expect(page.locator('.stygius-slash-blade')).toHaveCount(1);
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -55,12 +57,12 @@ test('changing to reduced motion clears live effects and preserves the sword', a
   await expect(page.locator('.stygius-effects span')).toHaveCount(0);
   await expect(page.locator('html')).not.toHaveAttribute('data-cursor-pressed');
   await page.mouse.up();
-  await page.mouse.click(850, 350);
+  await page.mouse.click(30, 350);
   await expect(page.locator('.stygius-effects span')).toHaveCount(0);
   await expect(page.locator('body')).toHaveCSS('cursor', /stygius\.svg/);
 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.mouse.move(980, 390, { steps: 10 });
+  await page.mouse.move(30, 480, { steps: 10 });
   await expect(page.locator('.stygius-mote').first()).toBeAttached();
 });
 
@@ -77,7 +79,7 @@ test('touch navigation creates no cursor effects', async ({ page, isMobile }) =>
 test('quick strikes alternate direction, stay bounded, and clean up their artwork', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Effects are only enabled for a fine pointer with hover.');
   await page.goto('/');
-  await page.mouse.move(850, 350);
+  await page.mouse.move(30, 350);
   const blade = page.locator('.stygius-slash-blade').last();
   const swing = () => blade.evaluate(element => (element.getAnimations()[0].effect as KeyframeEffect).getKeyframes()[2].transform);
   await page.mouse.down();
@@ -114,4 +116,13 @@ test('quick strikes alternate direction, stay bounded, and clean up their artwor
   await page.mouse.down();
   expect(await swing()).toBe(opening);
   await page.mouse.up();
+});
+
+test('the spear shows a grab cursor and takes clicks without a slash', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Effects are only enabled for a fine pointer with hover.');
+  await page.goto('/');
+  const spear = page.locator('.spear-stage');
+  await expect(spear).toHaveCSS('cursor', 'grab');
+  await spear.click();
+  await expect(page.locator('.stygius-effects span')).toHaveCount(0);
 });

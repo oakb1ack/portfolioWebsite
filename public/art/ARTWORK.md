@@ -1,14 +1,13 @@
 # Background artwork sources
 
-## Active background: Tartarus
+## Active background: Varatha in ASCII
 
-The site uses only Joanne Tran’s **Tartarus** artwork, `hades-tran-01.webp`,
-with a visible artist credit and a link to the artist’s portfolio entry:
-https://joannetran.artstation.com/projects/lV6YgJ
+The site draws its background in code (`src/spear`): an interactive 3D spear and a
+cavern, rendered as text characters. The spear is modelled on Varatha, the Eternal
+Spear (Aspect of Zagreus) from Hades by Supergiant Games, which the caption credits.
 
-The download and conversion details are recorded in the Joanne Tran section below.
-The Studio Grackle scenes and the other Joanne Tran images are retained as unused
-source assets. There is no artwork switching or House background in the active site.
+No image in this folder is used by the site any more. The files and the source
+records below are kept from earlier backgrounds.
 
 ## Previous slideshow: Studio Grackle / Hades
 

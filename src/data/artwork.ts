@@ -1,7 +1,6 @@
 export const artwork = {
-  title: 'Tartarus',
-  credit: 'Joanne Tran · Supergiant Games · Hades',
-  src: '/art/hades-tran-01.webp',
-  position: '65% center',
-  source: 'https://joannetran.artstation.com/projects/lV6YgJ',
+  title: 'Varatha',
+  hint: 'Drag to spin, tap to thrust',
+  credit: 'Inspired by Hades · Supergiant Games',
+  source: 'https://www.supergiantgames.com/games/hades/',
 } as const;
