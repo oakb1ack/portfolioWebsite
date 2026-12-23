@@ -77,16 +77,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 
 .artwork-background, .screen-shade { position: absolute; inset: 0; pointer-events: none; }
 .artwork-background { z-index: 0; }
-.artwork-image {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity 2s ease-in-out;
-}
-.artwork-image.active { opacity: 1; }
+.artwork-canvas { display: block; width: 100%; height: 100%; }
 .screen-shade {
   z-index: 1;
   background:
@@ -309,7 +300,7 @@ h1 { margin: 0; font-family: var(--font-title); font-weight: 900; color: #fffff7
 }
 .music-error { font-size: 11px; line-height: 1.6; color: #e3d38a; z-index: 21; }
 
-/* Background title and artist attribution. */
+/* Spear name, hint and game credit. */
 .artwork-controls { position: absolute; right: 5%; bottom: 9%; width: clamp(235px, 22vw, 360px); text-align: center; z-index: 4; }
 .artwork-credit { display: block; margin-top: 13px; color: #b5bca9; font-size: 10px; line-height: 1.6; text-shadow: 0 1px 5px #000; }
 .artwork-credit:hover { color: #f8e485; }
@@ -570,8 +561,6 @@ h1 { margin: 0; font-family: var(--font-title); font-weight: 900; color: #fffff7
 .about-screen .music-toggle { color: #c0bea2; }
 .about-screen .music-toggle:hover, .about-screen .music-toggle[aria-pressed="true"] { color: #f3df9a; }
 .about-screen .screen-credits { position: relative; grid-column: 1 / -1; grid-row: 3; left: auto; bottom: auto; max-width: none; color: #919784; font-size: 9px; }
-.about-screen .artwork-controls { position: relative; grid-column: 2; grid-row: 2; right: auto; bottom: auto; width: min(100%, 350px); justify-self: end; text-align: left; }
-.artwork-controls-compact .artwork-credit { margin-top: 6px; font-size: 9px; color: #a6ae99; }
 
 @media (max-width: 1000px) {
   :root { --menu-left: 10%; }
@@ -622,11 +611,9 @@ h1 { margin: 0; font-family: var(--font-title); font-weight: 900; color: #fffff7
   .about-dialogue-actions { gap: 8px 24px; flex-wrap: wrap; }
   .about-resume { font-size: 17px; gap: 8px; }
   .about-hello { font-size: 15px; gap: 6px; }
-  .about-screen .artwork-controls { grid-column: 1; grid-row: 2; width: 100%; max-width: none; justify-self: stretch; margin: 0; }
   .about-screen .screen-footer { grid-column: 1; grid-row: 3; }
   .about-screen .footer-tools { justify-content: flex-start; gap: 16px; max-width: none; }
   .about-screen .screen-credits { grid-column: 1; grid-row: 4; }
-  .about-screen .artwork-image { height: min(72svh, 620px); object-position: 65% top !important; }
   .about-screen .screen-shade { background: linear-gradient(0deg, #030807 20%, #03080799 46%, transparent 75%, #03080766); }
 }
 
@@ -641,8 +628,8 @@ h1 { margin: 0; font-family: var(--font-title); font-weight: 900; color: #fffff7
 
 /* Experience keeps the game's typography and palette in a simple reading layout. */
 .experience-screen { min-height: max(740px, 100svh); }
+.about-screen .artwork-background { height: min(960px, 100svh); }
 .experience-screen .artwork-background { height: min(960px, 100svh); }
-.experience-screen .artwork-image { height: 100%; }
 .experience-screen .artwork-background::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #070c0c, transparent 50%); }
 .experience-screen .screen-shade {
   background: linear-gradient(90deg, #030807f5, #030807e6 42%, #03080799 65%, #03080744), linear-gradient(0deg, #030807e6, transparent 45%);
@@ -726,7 +713,6 @@ h1 { margin: 0; font-family: var(--font-title); font-weight: 900; color: #fffff7
 /* The notebook keeps the house's frame around a quiet parchment surface. */
 .blog-screen { min-height: 100svh; overflow: clip; padding-inline: max(24px, calc((100vw - 1100px) / 2)); font-family: "Inter", "DM Sans", sans-serif; --blog-serif: "Newsreader", Georgia, serif; }
 .blog-screen .artwork-background { height: min(960px, 100svh); }
-.blog-screen .artwork-image { height: 100%; }
 .blog-screen .artwork-background::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #070c0c, transparent 65%); }
 .blog-screen .screen-shade { background: linear-gradient(90deg, #030807f5, #030807e6 55%, #030807cc), linear-gradient(0deg, #070c0c 8%, transparent 85%); }
 .blog-page { position: relative; z-index: 3; grid-column: 1 / -1; grid-row: 1; min-width: 0; padding-bottom: 32px; }

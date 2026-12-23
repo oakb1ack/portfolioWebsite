@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent } from 'react';
-import { ArtworkBackground } from './components/ArtworkBackground';
+import { ArtworkBackground, ArtworkCaption } from './components/ArtworkBackground';
 import { MusicPlayer } from './components/MusicPlayer';
 import { UtilityIcon } from './components/UtilityIcon';
 import { CrimsonBranch, DialogueDetails } from './components/DialogueDetails';
@@ -31,6 +31,7 @@ export default function App() {
   const isMissing = page === 'not-found';
   const isContentPage = page !== 'home';
   const [moonlit, setMoonlit] = useState(false);
+  const [spearStage, setSpearStage] = useState<HTMLElement | null>(null);
   const [returns, setReturns] = useState(0);
   const [selected, setSelected] = useState(0);
   const menu = useRef<HTMLElement>(null);
@@ -80,7 +81,7 @@ export default function App() {
   return (
     <>
     <div className={`title-screen tartarus-screen${isContentPage ? ' about-screen' : ''}${isExperience ? ' experience-screen' : ''}${isBlog || isMissing ? ' blog-screen' : ''}`} data-moonlit={moonlit} inert={phase !== 'idle'} data-transition-phase={phase} data-transition-direction={direction}>
-      <ArtworkBackground moonlit={moonlit} compactControls={isContentPage} />
+      <ArtworkBackground moonlit={moonlit} stage={spearStage} />
       <div className="screen-shade" aria-hidden="true" />
       {isAbout ? (
         <main className="about-page" key="about">
@@ -121,10 +122,10 @@ export default function App() {
             </div>
           </article>
         </main>
-      ) : isExperience ? <ExperiencePage headingRef={pageHeading} onReturn={event => navigate(event, '/')} /> : isBlog ? <BlogPage key={path} posts={posts} slug={path === '/blog' ? undefined : path.slice('/blog/'.length)} headingRef={pageHeading} onNavigate={navigate} /> : isMissing ? <NotFoundPage headingRef={pageHeading} onReturn={event => navigate(event, '/')} /> : <main className="main-menu page-enter" key="home">
+      ) : isExperience ? <ExperiencePage headingRef={pageHeading} onReturn={event => navigate(event, '/')} /> : isBlog ? <BlogPage key={path} posts={posts} slug={path === '/blog' ? undefined : path.slice('/blog/'.length)} headingRef={pageHeading} onNavigate={navigate} /> : isMissing ? <NotFoundPage headingRef={pageHeading} onReturn={event => navigate(event, '/')} /> : <><main className="main-menu page-enter" key="home">
         <div className="title-lockup">
           <button type="button" className="moon-seal" aria-label="Moonlit realm" aria-pressed={moonlit}
-            title={moonlit ? 'Return to Tartarus' : 'Invoke the moon'} onClick={() => setMoonlit(value => !value)} />
+            title={moonlit ? 'Light the torches' : 'Invoke the moon'} onClick={() => setMoonlit(value => !value)} />
           <h1 aria-label={site.name}><span className="title-emblem">Ali</span><span className="title-surname">Alfridawi</span></h1>
           <p className="occupation">Electrical Engineering &amp; Mathematics · UTA</p>
         </div>
@@ -138,7 +139,10 @@ export default function App() {
               returns > 0 && returns % 3 === 0 && selected === 0 ? 'Cerberus accepts your third visit. All three heads agree.' :
               chapters[selected].caption}</p>
         </nav>
-      </main>}
+      </main>
+      <div ref={setSpearStage} className="spear-stage" role="button" tabIndex={0}
+        aria-label="Varatha, the Eternal Spear. Use the arrow keys to spin it and Enter to thrust." />
+      <ArtworkCaption /></>}
       <footer className="screen-footer">
         <div className="footer-tools">
           {site.profiles.map(profile => <a className="utility-link" key={profile.label} href={profile.href} target="_blank" rel="noreferrer" aria-label={profile.label} title={profile.label}><UtilityIcon name={profile.label} /></a>)}
