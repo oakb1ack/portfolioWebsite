@@ -10,13 +10,6 @@
   text-transform: uppercase;
 }
 .tartarus-screen { background: #080c0b; }
-.tartarus-screen .menu-item.selected {
-  color: #f1b1a0;
-  text-shadow: 0 3px 0 #20110f, 0 0 24px #c4483544;
-}
-.tartarus-screen .menu-pointer,
-.tartarus-screen .menu-item:hover { color: #f1b1a0; }
-.tartarus-screen .occupation { background: #e2d7bf; color: #241d19; }
 .tartarus-screen .utility-link {
   --utility-color: #decbb4;
   --utility-background: #25231fe6;
@@ -27,3 +20,105 @@
 .tartarus-screen .music-toggle { color: #c4b49a; }
 .tartarus-screen :is(button, a):focus-visible { outline-color: #efb49e; }
 .tartarus-screen .utility-link:focus-visible { outline-color: #e6c875; }
+
+/* The menu and its controls share one axis. The painting has its own caption. */
+.title-screen:not(.about-screen) {
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  gap: 16px;
+  padding: 3vh 5vw max(20px, 3vh);
+  grid-template-columns: min(46vw, 640px) 1fr;
+  grid-template-areas: "menu ." "tools art" "music art";
+}
+.main-menu { grid-area: menu; }
+.title-screen:not(.about-screen) .screen-footer { grid-area: tools; align-items: center; }
+.title-screen:not(.about-screen) .screen-credits { grid-area: music; }
+.title-screen:not(.about-screen) :is(.artwork-controls, .screen-footer, .screen-credits) {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  max-width: none;
+  text-align: center;
+  margin: 0;
+}
+.title-screen:not(.about-screen) .artwork-controls {
+  grid-area: art;
+  text-align: right;
+  align-self: end;
+  padding-right: 18px;
+  border-right: 2px solid var(--gold);
+  text-shadow: 0 2px 5px #000;
+}
+.title-screen:not(.about-screen) .artwork-location {
+  color: var(--gold);
+  font: 900 clamp(20px, 1.7vw, 30px)/1.1 var(--font-title);
+  letter-spacing: .065em;
+  text-transform: none;
+}
+.title-screen:not(.about-screen) :is(.artwork-credit, .screen-credits) {
+  color: #d2cab9;
+  font: 400 clamp(11px, .85vw, 14px)/1.6 Inter, sans-serif;
+}
+.title-screen:not(.about-screen) .artwork-credit { margin-top: 5px; display: inline-block; }
+.title-screen:not(.about-screen) .screen-credits a { text-decoration-color: #d2cab966; }
+.title-screen:not(.about-screen) :is(.artwork-credit, .screen-credits a):is(:hover,:focus-visible) {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tartarus-screen .footer-tools {
+  width: fit-content;
+  gap: clamp(10px, 1.2vw, 22px);
+}
+.tartarus-screen :is(.utility-link, .music-toggle) {
+  width: 44px;
+  min-height: 44px;
+  color: #ecdfc5;
+  background: #091512b3;
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  border-radius: 50%;
+  font-size: 24px;
+}
+.tartarus-screen .utility-link svg { width: 20px; height: 20px; }
+.tartarus-screen :is(.utility-link, .music-toggle):is(:hover, :focus-visible, [aria-pressed="true"]) {
+  color: #121712;
+  background: var(--gold);
+  border-color: var(--gold);
+  box-shadow: 0 0 15px color-mix(in srgb, var(--gold) 25%, transparent);
+}
+.tartarus-screen .music-label {
+  top: auto;
+  bottom: calc(100% + 6px);
+  font: 500 11px/1.4 Inter, sans-serif;
+  background: #071310;
+  color: #fff3d5;
+  padding: 4px 8px;
+}
+@media (max-width: 800px) {
+  .title-screen:not(.about-screen) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto auto;
+    grid-template-areas: "menu" "art" "tools" "music";
+    gap: 14px;
+    padding: max(16px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  }
+  .title-screen:not(.about-screen) .artwork-controls {
+    border: 0;
+    padding: 0;
+    text-align: center;
+  }
+  .title-screen:not(.about-screen) .screen-shade {
+    background: linear-gradient(#02080766, #02080788 55%, #020807ed);
+  }
+  .tartarus-screen .music-label { left: auto; right: 0; transform: none; }
+  .title-screen:not(.about-screen) .screen-credits { text-wrap: balance; }
+}
+@media (max-width: 800px) and (max-height: 660px) {
+  .title-screen:not(.about-screen) { gap: 9px; }
+  .main-menu { gap: 12px; }
+  .main-menu .title-emblem { font-size: 80px; }
+  .main-menu .title-surname { margin-top: 4px; }
+  .main-menu .occupation { margin-top: 8px; }
+  .main-menu .menu-item { min-height: 44px; }
+  .main-menu .menu-caption { margin-top: 6px; }
+}

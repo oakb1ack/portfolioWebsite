@@ -2,13 +2,13 @@
 
 ## Active background: Tartarus
 
-The site uses only Joanne Tran’s **Tartarus** artwork, `hades-tran-01.webp`,
+The site opens with Joanne Tran’s **Tartarus** artwork, `hades-tran-01.webp`,
 with a visible artist credit and a link to the artist’s portfolio entry:
 https://joannetran.artstation.com/projects/lV6YgJ
 
 The download and conversion details are recorded in the Joanne Tran section below.
 The Studio Grackle scenes and the other Joanne Tran images are retained as unused
-source assets. There is no artwork switching or House background in the active site.
+source assets. The moon button switches to the public-domain Isle of the Dead by Arnold Böcklin, credited below. A second press restores Tartarus.
 
 ## Previous slideshow: Studio Grackle / Hades
 

@@ -1,6 +1,7 @@
-import { artwork } from '../data/artwork';
+import { artwork as tartarus, isle } from '../data/artwork';
 
-export function ArtworkBackground({ compactControls = false }: { compactControls?: boolean }) {
+export function ArtworkBackground({ compactControls = false, moonlit = false }: { compactControls?: boolean; moonlit?: boolean }) {
+  const artwork = moonlit ? isle : tartarus;
   return <>
     <div className="artwork-background" aria-hidden="true">
       <img className="artwork-image active" src={artwork.src} alt=""
