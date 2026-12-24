@@ -2,8 +2,8 @@
 
 Original vector artwork for this portfolio, authored programmatically with
 [Paper.js](https://paperjs.org/) (MIT). Symbols share a 96-unit grid, a single
-crimson fill (`#c4453c`), and transparent negative space. The transition pairs
-each symbol with its section title on black.
+crimson fill (`#c4453c`), and transparent negative space. The transition redraws
+each symbol in ASCII above its section title.
 
 - `home.svg`: an open arched doorway.
 - `about.svg`: a single laurel sprig.
@@ -24,6 +24,6 @@ IDs so multiple symbols can coexist in a document. Generation is
 deterministic. The finished assets are checked in; deployment builds do not
 require a browser or regenerate them.
 
-The application imports these trusted local SVGs as inline markup so the entire
-set is ready before navigation.
+The application imports these trusted local SVGs as inline markup and decodes
+them on load, so the entire set is ready before navigation.
 Paper.js is a development dependency and is not shipped to visitors.

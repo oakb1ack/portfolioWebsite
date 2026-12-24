@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { animate } from 'motion/mini';
-import { normalizedPath } from '../data/routes';
+import { chapterCrests } from '../data/chapterCrests';
+import { chapterTitles } from '../data/chapterTitles';
+import { normalizedPath, pageFor } from '../data/routes';
+import { DecodeWall, preloadCrests } from '../decodeWall';
+
+preloadCrests(Object.values(chapterCrests));
 
 function currentPath() {
   return normalizedPath(window.location.pathname);
@@ -9,36 +13,41 @@ function currentPath() {
 
 export type ChapterPhase = 'idle' | 'covering' | 'covered' | 'revealing';
 
-// Keep the shared artwork and audio mounted while a curtain covers route changes.
-export function useChapterNavigation() {
+// The wall spreads from whatever was just activated, or from the middle.
+function wallOrigin() {
+  const active = document.activeElement;
+  if (!active || active === document.body) return { x: innerWidth / 2, y: innerHeight / 2 };
+  const box = active.getBoundingClientRect();
+  return {
+    x: Math.max(0, Math.min(innerWidth, box.left + box.width / 2)),
+    y: Math.max(0, Math.min(innerHeight, box.top + box.height / 2)),
+  };
+}
+
+// Keep the shared artwork and audio mounted while the wall covers route changes.
+export function useChapterNavigation(articleTitle: (path: string) => string | undefined) {
   const [path, setPath] = useState(currentPath);
   const [phase, setPhase] = useState<ChapterPhase>('idle');
-  const [destination, setDestination] = useState(path);
   const [direction, setDirection] = useState<'forward' | 'backward'>('forward');
-  const curtain = useRef<HTMLDivElement>(null);
+  const wallRef = useRef<HTMLCanvasElement>(null);
+  const wall = useRef<DecodeWall | null>(null);
   const target = useRef(path);
   const generation = useRef(0);
-  const animation = useRef<ReturnType<typeof animate> | null>(null);
+  const running = useRef(false);
 
   const changePage = useCallback(async (next: string) => {
     const run = ++generation.current;
     const source = target.current;
     target.current = next;
-    setDestination(next);
-    const element = curtain.current;
-    // Capture the rendered position before stopping an interrupted wipe.
-    const interruptedTransform = animation.current && element
-      ? window.getComputedStyle(element).transform : null;
-    animation.current?.stop();
-    animation.current = null;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const commit = () => {
       flushSync(() => setPath(next));
       window.scrollTo(0, 0);
     };
 
-    if (!element || reduced || document.hidden) {
-      if (element) element.style.visibility = 'hidden';
+    if (!wallRef.current || reduced || document.hidden) {
+      wall.current?.clear();
+      running.current = false;
       setPhase('idle');
       commit();
       return;
@@ -47,44 +56,39 @@ export function useChapterNavigation() {
     const backwards = next === '/' || (next === '/blog' && source.startsWith('/blog/'));
     setDirection(backwards ? 'backward' : 'forward');
     setPhase('covering');
-    const start = interruptedTransform ?? (backwards ? 'translateX(110%)' : 'translateX(-110%)');
-    const end = backwards ? 'translateX(-110%)' : 'translateX(110%)';
-    element.style.transform = start;
-    element.style.visibility = 'visible';
+    running.current = true;
 
     try {
-      animation.current = animate(element, { transform: [start, 'translateX(0%)'] }, {
-        duration: interruptedTransform ? 0.14 : 0.28, ease: [0.65, 0, 0.35, 1],
-      });
-      await animation.current;
+      wall.current ??= new DecodeWall(wallRef.current);
+      await wall.current.cover(wallOrigin());
       if (run !== generation.current) return;
 
-      // Commit beneath the opaque center, before the reveal starts.
+      // Commit beneath the opaque wall, before the reveal starts.
       flushSync(() => {
         setPhase('covered');
         setPath(next);
       });
       window.scrollTo(0, 0);
-      // Let the chapter crest settle while the new content enters underneath.
-      animation.current = animate(element, { transform: ['translateX(0%)', 'translateX(0%)'] }, { duration: 0.18 });
-      await animation.current;
+      const page = pageFor(next);
+      await wall.current.decode({
+        title: articleTitle(next) ?? chapterTitles[page],
+        crest: chapterCrests[page],
+        text: document.querySelector('main')?.innerText.slice(0, 6000) ?? '',
+      });
       if (run !== generation.current) return;
       setPhase('revealing');
-      animation.current = animate(element, { transform: ['translateX(0%)', end] }, {
-        duration: 0.36, ease: [0.55, 0, 0.2, 1],
-      });
-      await animation.current;
+      await wall.current.reveal();
     } catch {
       if (run === generation.current) commit();
     } finally {
       if (run === generation.current) {
-        // Even an unavailable animation must leave navigation usable.
-        element.style.visibility = 'hidden';
-        animation.current = null;
+        // Even an unavailable canvas must leave navigation usable.
+        wall.current?.clear();
+        running.current = false;
         setPhase('idle');
       }
     }
-  }, []);
+  }, [articleTitle]);
 
   useEffect(() => {
     const syncRoute = () => {
@@ -94,11 +98,10 @@ export function useChapterNavigation() {
     };
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const finishTransition = () => {
-      if (!animation.current) return false;
+      if (!running.current) return false;
       ++generation.current;
-      animation.current?.stop();
-      animation.current = null;
-      if (curtain.current) curtain.current.style.visibility = 'hidden';
+      running.current = false;
+      wall.current?.clear();
       setPath(target.current);
       setPhase('idle');
       window.scrollTo(0, 0);
@@ -116,7 +119,7 @@ export function useChapterNavigation() {
     preference.addEventListener('change', skipAnimation);
     return () => {
       ++generation.current;
-      animation.current?.stop();
+      wall.current?.stop();
       window.removeEventListener('popstate', syncRoute);
       document.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('visibilitychange', skipAnimation);
@@ -131,5 +134,5 @@ export function useChapterNavigation() {
     void changePage(next);
   };
 
-  return { path, phase, direction, destination, curtain, goTo };
+  return { path, phase, direction, wallRef, goTo };
 }
