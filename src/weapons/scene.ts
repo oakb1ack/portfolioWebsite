@@ -26,6 +26,7 @@ const waveLife = 1.5;
 const waveSpeed = 430;
 const strikeDelay = 220;
 const maxSpin = 22;
+const entranceTime = .7;
 const light = normalize<Vec3>([-.45, .65, .72]);
 const highlight = normalize<Vec3>([light[0], light[1], light[2] + 1]);
 const keyTurns: Record<string, Vec3> = {
@@ -88,6 +89,7 @@ export function createWeaponScene(canvas: HTMLCanvasElement, first: Weapon): Wea
   let sway = 0;
   let idle = 9;
   let sinceStrike = 9;
+  let sinceSwap = 9;
   let strikeTimer: number | undefined;
   const restingPose = () => multiply(fromVector([0, 0, lean]), multiply(fromVector([weapon.pitch ?? .22, 0, 0]), fromVector([0, Math.sin(sway) * .55, 0])));
   let pose: Quaternion = restingPose();
@@ -117,6 +119,18 @@ export function createWeaponScene(canvas: HTMLCanvasElement, first: Weapon): Wea
       reachY = Math.max(reachY, Math.abs(y));
     }
     scale = Math.min(area.width / reachX, area.height / reachY) * .45;
+  }
+
+  /** Follows a stage that moves over the canvas as the page scrolls. */
+  function followStage() {
+    if (!stage) return;
+    const box = canvas.getBoundingClientRect();
+    const target = stage.getBoundingClientRect();
+    const x = target.left - box.left;
+    const y = target.top - box.top;
+    if (Math.abs(x - area.x) < .5 && Math.abs(y - area.y) < .5) return;
+    area = { ...area, x, y };
+    if (still) draw();
   }
 
   function layout() {
@@ -157,9 +171,12 @@ export function createWeaponScene(canvas: HTMLCanvasElement, first: Weapon): Wea
     if (t < .24) return -.42 + 1.42 * (t - .14) / .1;
     return Math.exp(-(t - .24) * 5) * Math.cos((t - .24) * 7);
   }
+  /** A model that replaces another turns and grows into place: 1 as it appears, 0 once settled. */
+  const entranceLeft = () => still ? 0 : Math.max(0, 1 - sinceSwap / entranceTime) ** 3;
   /** The pose as drawn, including any swing. */
   function currentPose() {
-    return weapon.strike.kind === 'swing' ? turn(pose, [0, 0, weapon.strike.angle * strikeAmount()]) : pose;
+    const entering = multiply(pose, fromVector([0, -2.2 * entranceLeft(), 0]));
+    return weapon.strike.kind === 'swing' ? turn(entering, [0, 0, weapon.strike.angle * strikeAmount()]) : entering;
   }
   /** Where a loosed arrow is along its flight, or null while it is out of sight. */
   function shotOffset(): Vec3 | null {
@@ -178,8 +195,8 @@ export function createWeaponScene(canvas: HTMLCanvasElement, first: Weapon): Wea
     return [area.x + area.width / 2 + x * scale, area.y + area.height / 2 - y * scale + bob, z];
   }
   function project(point: Vec3, origin: Vec3): Vec3 {
-    const perspective = 34 / (34 - point[2] - origin[2]);
-    return [origin[0] + point[0] * scale * perspective, origin[1] - point[1] * scale * perspective, point[2] + origin[2]];
+    const size = scale * (1 - .4 * entranceLeft()) * 34 / (34 - point[2] - origin[2]);
+    return [origin[0] + point[0] * size, origin[1] - point[1] * size, point[2] + origin[2]];
   }
   const positionOf = (point: Vec3) => project(rotate(currentPose(), point), centre());
 
@@ -365,6 +382,7 @@ export function createWeaponScene(canvas: HTMLCanvasElement, first: Weapon): Wea
   function step(dt: number) {
     clock += dt;
     sinceStrike += dt;
+    sinceSwap += dt;
     if (stage && !drag) {
       const speed = Math.hypot(...spin);
       pose = turn(pose, scaled(spin, dt));
@@ -516,6 +534,7 @@ export function createWeaponScene(canvas: HTMLCanvasElement, first: Weapon): Wea
   return {
     setStage(next, shown) {
       if (next === stage && shown === weapon) return;
+      const swapped = !!stage && next === stage;
       stageEvents?.abort();
       stageObserver.disconnect();
       stage = next;
@@ -534,9 +553,11 @@ export function createWeaponScene(canvas: HTMLCanvasElement, first: Weapon): Wea
         stage.addEventListener('pointercancel', onPointerEnd, { signal });
         stage.addEventListener('pointerleave', onPointerLeave, { signal });
         stage.addEventListener('keydown', onKeyDown, { signal });
+        window.addEventListener('scroll', followStage, { signal, passive: true });
         stageObserver.observe(stage);
         placeWeapon();
         pose = restingPose();
+        sinceSwap = swapped ? 0 : 9;
       }
       draw();
     },

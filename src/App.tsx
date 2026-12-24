@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { ArtworkBackground, ArtworkCaption, weaponLabel } from './components/ArtworkBackground';
 import { MusicPlayer } from './components/MusicPlayer';
+import { TitleEmblem } from './components/TitleEmblem';
 import { UtilityIcon } from './components/UtilityIcon';
 import { AboutPage } from './components/AboutPage';
 import { ExperiencePage } from './components/ExperiencePage';
 import { BlogPage } from './components/BlogPage';
 import { NotFoundPage } from './components/NotFoundPage';
 import { posts, siteOrigin } from 'virtual:blog-posts';
+import { experienceRoles } from './data/experience';
 import { updatePageMetadata } from './data/pageMetadata';
 import { site } from './data/site';
 import { laser } from './weapons/laser';
@@ -32,6 +34,7 @@ export default function App() {
   const isMissing = page === 'not-found';
   const isContentPage = page !== 'home';
   const [weaponStage, setWeaponStage] = useState<HTMLElement | null>(null);
+  const [experienceModel, setExperienceModel] = useState(experienceRoles[0].model);
   const [selected, setSelected] = useState(0);
   const menu = useRef<HTMLElement>(null);
   const pageHeading = useRef<HTMLHeadingElement>(null);
@@ -78,17 +81,13 @@ export default function App() {
 
   return (
     <>
-    <div className={`title-screen tartarus-screen${isContentPage ? ' about-screen' : ''}${isAbout ? ' moonlit-screen' : ''}${isExperience ? ' experience-screen' : ''}${isBlog || isMissing ? ' blog-screen' : ''}`} inert={phase !== 'idle'} data-transition-phase={phase}>
-      <ArtworkBackground stage={weaponStage} shown={isAbout ? laser : undefined} />
+    <div className={`title-screen tartarus-screen${isContentPage ? ' about-screen' : ''}${isAbout || isExperience ? ' moonlit-screen' : ''}${isExperience ? ' experience-screen' : ''}${isBlog || isMissing ? ' blog-screen' : ''}`} inert={phase !== 'idle'} data-transition-phase={phase}>
+      <ArtworkBackground stage={weaponStage} shown={isAbout ? laser : isExperience ? experienceModel : undefined} />
       <div className="screen-shade" aria-hidden="true" />
-      {isAbout ? <AboutPage headingRef={pageHeading} stageRef={setWeaponStage} onReturn={event => navigate(event, '/')} /> : isExperience ? <ExperiencePage headingRef={pageHeading} onReturn={event => navigate(event, '/')} /> : isBlog ? <BlogPage key={path} posts={posts} slug={path === '/blog' ? undefined : path.slice('/blog/'.length)} headingRef={pageHeading} onNavigate={navigate} /> : isMissing ? <NotFoundPage headingRef={pageHeading} onReturn={event => navigate(event, '/')} /> : <><main className="main-menu page-enter" key="home">
+      {isAbout ? <AboutPage headingRef={pageHeading} stageRef={setWeaponStage} onReturn={event => navigate(event, '/')} /> : isExperience ? <ExperiencePage headingRef={pageHeading} stageRef={setWeaponStage} model={experienceModel} onModelChange={setExperienceModel} onReturn={event => navigate(event, '/')} /> : isBlog ? <BlogPage key={path} posts={posts} slug={path === '/blog' ? undefined : path.slice('/blog/'.length)} headingRef={pageHeading} onNavigate={navigate} /> : isMissing ? <NotFoundPage headingRef={pageHeading} onReturn={event => navigate(event, '/')} /> : <><main className="main-menu page-enter" key="home">
         <div className="title-lockup">
           <h1 aria-label={site.name}>
-            <span className="title-emblem" aria-hidden="true">
-              <span className="logo-slice logo-top">Ali</span>
-              <span className="logo-slice logo-middle">Ali</span>
-              <span className="logo-slice logo-bottom">Ali</span>
-            </span>
+            <TitleEmblem>Ali</TitleEmblem>
             <span className="title-surname" aria-hidden="true">Alfridawi</span>
           </h1>
           <p className="occupation">EE &amp; Math @ UTA</p>

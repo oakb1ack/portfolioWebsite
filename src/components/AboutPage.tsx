@@ -1,6 +1,7 @@
 import type { MouseEventHandler, RefObject } from 'react';
 import { site } from '../data/site';
 import { laser } from '../weapons/laser';
+import { TitleEmblem } from './TitleEmblem';
 
 const caladan = 'https://github.com/oakb1ack/caladan';
 const currently = [
@@ -17,14 +18,10 @@ export function AboutPage({ headingRef, stageRef, onReturn }: {
 }) {
   return (
     <main className="about-page page-enter" aria-labelledby="about-name">
-      <a className="back-button" href="/" onClick={onReturn}><span className="about-return-mark" aria-hidden="true">«</span> Return to menu</a>
+      <a className="back-button" href="/" onClick={onReturn}><span className="return-mark" aria-hidden="true">«</span> Return to menu</a>
       <div className="about-opening">
         <h1 id="about-name" ref={headingRef} tabIndex={-1} aria-label={`About ${site.name}`}>
-          <span className="title-emblem" aria-hidden="true">
-            <span className="logo-slice logo-top">About</span>
-            <span className="logo-slice logo-middle">About</span>
-            <span className="logo-slice logo-bottom">About</span>
-          </span>
+          <TitleEmblem>About</TitleEmblem>
           <span className="title-surname" aria-hidden="true">{site.name}</span>
         </h1>
         <p className="occupation">Mathematics &amp; Electrical Engineering</p>
@@ -34,7 +31,7 @@ export function AboutPage({ headingRef, stageRef, onReturn }: {
       <div className="about-model">
         <div ref={stageRef} className="weapon-stage" role="button" tabIndex={0}
           aria-label="A photonic crystal laser. Use the arrow keys to spin it and Enter to fire." />
-        <div className="about-model-caption">
+        <div className="model-caption">
           <p className="artwork-location">{laser.name}</p>
           <p className="artwork-epithet">{laser.epithet}</p>
           <p className="artwork-hint">Drag to spin, tap to fire</p>
@@ -58,7 +55,7 @@ export function AboutPage({ headingRef, stageRef, onReturn }: {
           </dl>
           <p className="about-updated">Updated <time dateTime="2026-12">December 2026</time></p>
         </section>
-        <div className="about-actions">
+        <div className="page-actions">
           <a className="menu-item" href={site.resumeHref} target="_blank" rel="noreferrer"><span className="menu-pointer" aria-hidden="true">»</span>Read my résumé<span className="sr-only"> (PDF, opens in a new tab)</span></a>
           <a className="menu-item" href={`mailto:${site.email}`}><span className="menu-pointer" aria-hidden="true">»</span>Say hello</a>
         </div>

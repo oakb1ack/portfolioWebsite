@@ -141,6 +141,12 @@ export class Mesh {
     }
   }
 
+  /** An upright box, given its middle and half its size. `face` covers the front and back. */
+  box([x, y, z]: Vec3, [w, h, d]: Vec3, face: MaterialName, side = face) {
+    this.within(point => [point[0] + x, point[1] + y, point[2] + z], () =>
+      this.plate([[-w, -h], [w, -h], [w, h], [-w, h]], d, face, side));
+  }
+
   /** Finishes a weapon, moving its middle, or the given centre, to the origin so that it turns around it. */
   finish({ tips, flames, centre, ...details }: Omit<Weapon, 'triangles'> & { centre?: Point }): Weapon {
     const points = this.triangles.filter(triangle => !triangle.loose).flatMap(({ a, b, c }) => [a, b, c]);
