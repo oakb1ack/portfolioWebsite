@@ -1,20 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { chapterCrests } from '../data/chapterCrests';
-import { chapterTitles } from '../data/chapterTitles';
-import { normalizedPath, pageFor } from '../data/routes';
-import { DecodeWall, preloadCrests } from '../decodeWall';
-
-preloadCrests(Object.values(chapterCrests));
+import { normalizedPath } from '../data/routes';
+import { Smoke } from '../smoke';
 
 function currentPath() {
   return normalizedPath(window.location.pathname);
 }
 
-export type ChapterPhase = 'idle' | 'covering' | 'covered' | 'revealing';
+export type ChapterPhase = 'idle' | 'covering' | 'revealing';
 
-// The wall spreads from whatever was just activated, or from the middle.
-function wallOrigin() {
+// The smoke spreads from whatever was just activated, or from the middle.
+function smokeOrigin() {
   const active = document.activeElement;
   if (!active || active === document.body) return { x: innerWidth / 2, y: innerHeight / 2 };
   const box = active.getBoundingClientRect();
@@ -24,20 +20,18 @@ function wallOrigin() {
   };
 }
 
-// Keep the shared artwork and audio mounted while the wall covers route changes.
-export function useChapterNavigation(articleTitle: (path: string) => string | undefined) {
+// Keep the shared artwork and audio mounted while smoke covers route changes.
+export function useChapterNavigation() {
   const [path, setPath] = useState(currentPath);
   const [phase, setPhase] = useState<ChapterPhase>('idle');
-  const [direction, setDirection] = useState<'forward' | 'backward'>('forward');
-  const wallRef = useRef<HTMLCanvasElement>(null);
-  const wall = useRef<DecodeWall | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const smoke = useRef<Smoke | null>(null);
   const target = useRef(path);
   const generation = useRef(0);
   const running = useRef(false);
 
   const changePage = useCallback(async (next: string) => {
     const run = ++generation.current;
-    const source = target.current;
     target.current = next;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const commit = () => {
@@ -45,50 +39,40 @@ export function useChapterNavigation(articleTitle: (path: string) => string | un
       window.scrollTo(0, 0);
     };
 
-    if (!wallRef.current || reduced || document.hidden) {
-      wall.current?.clear();
+    if (!canvasRef.current || reduced || document.hidden) {
+      smoke.current?.clear();
       running.current = false;
       setPhase('idle');
       commit();
       return;
     }
 
-    const backwards = next === '/' || (next === '/blog' && source.startsWith('/blog/'));
-    setDirection(backwards ? 'backward' : 'forward');
     setPhase('covering');
     running.current = true;
 
     try {
-      wall.current ??= new DecodeWall(wallRef.current);
-      await wall.current.cover(wallOrigin());
+      smoke.current ??= new Smoke(canvasRef.current);
+      await smoke.current.cover(smokeOrigin());
       if (run !== generation.current) return;
 
-      // Commit beneath the opaque wall, before the reveal starts.
+      // Commit while the page is hidden, before the reveal starts.
       flushSync(() => {
-        setPhase('covered');
+        setPhase('revealing');
         setPath(next);
       });
       window.scrollTo(0, 0);
-      const page = pageFor(next);
-      await wall.current.decode({
-        title: articleTitle(next) ?? chapterTitles[page],
-        crest: chapterCrests[page],
-        text: document.querySelector('main')?.innerText.slice(0, 6000) ?? '',
-      });
-      if (run !== generation.current) return;
-      setPhase('revealing');
-      await wall.current.reveal();
+      await smoke.current.reveal();
     } catch {
       if (run === generation.current) commit();
     } finally {
       if (run === generation.current) {
         // Even an unavailable canvas must leave navigation usable.
-        wall.current?.clear();
+        smoke.current?.clear();
         running.current = false;
         setPhase('idle');
       }
     }
-  }, [articleTitle]);
+  }, []);
 
   useEffect(() => {
     const syncRoute = () => {
@@ -101,7 +85,7 @@ export function useChapterNavigation(articleTitle: (path: string) => string | un
       if (!running.current) return false;
       ++generation.current;
       running.current = false;
-      wall.current?.clear();
+      smoke.current?.clear();
       setPath(target.current);
       setPhase('idle');
       window.scrollTo(0, 0);
@@ -119,7 +103,7 @@ export function useChapterNavigation(articleTitle: (path: string) => string | un
     preference.addEventListener('change', skipAnimation);
     return () => {
       ++generation.current;
-      wall.current?.stop();
+      smoke.current?.stop();
       window.removeEventListener('popstate', syncRoute);
       document.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('visibilitychange', skipAnimation);
@@ -134,5 +118,5 @@ export function useChapterNavigation(articleTitle: (path: string) => string | un
     void changePage(next);
   };
 
-  return { path, phase, direction, wallRef, goTo };
+  return { path, phase, canvasRef, goTo };
 }

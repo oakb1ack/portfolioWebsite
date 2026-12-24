@@ -323,8 +323,8 @@ h1 { margin: 0; font-family: var(--font-title); font-weight: 900; color: #fffff7
   to { opacity: 1; }
 }
 
-/* A wall of cipher text that decodes between pages; see decodeWall.ts. */
-.chapter-wall {
+/* ASCII smoke that drifts over page changes; see smoke.ts. */
+.chapter-smoke {
   position: fixed;
   z-index: 1000;
   inset: 0;
@@ -333,7 +333,7 @@ h1 { margin: 0; font-family: var(--font-title); font-weight: 900; color: #fffff7
   visibility: hidden;
   pointer-events: none;
 }
-.chapter-wall:not([data-phase="idle"]) { pointer-events: auto; }
+.chapter-smoke:not([data-phase="idle"]) { pointer-events: auto; }
 .title-screen[data-transition-phase="covering"] .menu-item.selected {
   color: #fff2a6;
   text-shadow: 0 0 24px #f5d95499;
