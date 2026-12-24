@@ -10,5 +10,8 @@ Hades II by Supergiant Games, which the caption credits:
 - Aegis, the Shield of Chaos (Aspect of Zeus)
 - Coronacht, the Heart-Seeker Bow (Aspect of Zagreus)
 
+The laser on the About page and the models on the Experience page (a server rack, a
+bacteriophage, browser windows and a binary tree) are original and built the same way.
+
 Earlier versions of the site used background images, stored in `public/art`. Those
 files and their source records remain in the Git history.

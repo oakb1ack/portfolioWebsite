@@ -19,7 +19,7 @@ async function openPoint(page: Page) {
   return point!;
 }
 
-test('the cavern stays mounted across navigation and the weapon waits on the menu', async ({ page }) => {
+test('the cavern stays mounted across navigation and the weapon waits on the menu', async ({ page, isMobile }) => {
   const requestedArt: string[] = [];
   page.on('request', request => {
     if (new URL(request.url()).pathname.startsWith('/art/')) requestedArt.push(request.url());
@@ -33,9 +33,9 @@ test('the cavern stays mounted across navigation and the weapon waits on the men
     await page.getByRole('link', { name: chapter, exact: true }).click();
     await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
     await expect(canvas).toHaveAttribute('data-original-node', 'true');
-    // About shows its own laser there instead.
+    // About shows its own laser there instead, and wide screens show a model on Experience.
     await expect(page.getByRole('button', { name: /photonic crystal laser/ })).toHaveCount(chapter === 'About' ? 1 : 0);
-    await expect(stageOf(page)).toHaveCount(chapter === 'About' ? 1 : 0);
+    await expect(stageOf(page)).toHaveCount(chapter === 'About' || (chapter === 'Experience' && !isMobile) ? 1 : 0);
     await page.getByRole('link', { name: 'Return to menu' }).click();
     await expect(stageOf(page)).toHaveCount(1);
   }
