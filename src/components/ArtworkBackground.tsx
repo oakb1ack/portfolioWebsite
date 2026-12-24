@@ -3,13 +3,14 @@ import { artwork } from '../data/artwork';
 import { chooseWeapon } from '../weapons';
 import { createWeaponScene } from '../weapons/scene';
 import type { WeaponScene } from '../weapons/scene';
+import type { Weapon } from '../weapons/mesh';
 
 // Chosen once per page load, so it stays the same while moving between pages.
 const weapon = chooseWeapon();
 export const weaponLabel = `${weapon.name}, ${weapon.epithet.replace('The', 'the')}`;
 
-/** The ASCII cavern. The weapon appears only while a stage element is given. */
-export function ArtworkBackground({ stage }: { stage: HTMLElement | null }) {
+/** The ASCII cavern. The weapon, or what is shown in its place, appears only while a stage element is given. */
+export function ArtworkBackground({ stage, shown = weapon }: { stage: HTMLElement | null; shown?: Weapon }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<WeaponScene | null>(null);
 
@@ -21,7 +22,7 @@ export function ArtworkBackground({ stage }: { stage: HTMLElement | null }) {
       scene.current = null;
     };
   }, []);
-  useEffect(() => { scene.current?.setStage(stage); }, [stage]);
+  useEffect(() => { scene.current?.setStage(stage, shown); }, [stage, shown]);
 
   return <div className="artwork-background" aria-hidden="true"><canvas ref={canvas} className="artwork-canvas" /></div>;
 }

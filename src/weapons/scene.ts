@@ -6,7 +6,8 @@ import { approach, cross, dot, fromVector, multiply, normalize, rotate, scaled, 
 import type { Quaternion } from './rotation';
 
 export interface WeaponScene {
-  setStage(stage: HTMLElement | null): void;
+  /** Shows a weapon over the stage, or none without a stage. */
+  setStage(stage: HTMLElement | null, shown: Weapon): void;
   destroy(): void;
 }
 
@@ -57,7 +58,7 @@ function edgeGlyph(bits: number) {
   return top ? '"' : '_';
 }
 
-export function createWeaponScene(canvas: HTMLCanvasElement, weapon: Weapon): WeaponScene | null {
+export function createWeaponScene(canvas: HTMLCanvasElement, first: Weapon): WeaponScene | null {
   const context = canvas.getContext('2d');
   const rock = document.createElement('canvas');
   const rockContext = rock.getContext('2d');
@@ -68,6 +69,7 @@ export function createWeaponScene(canvas: HTMLCanvasElement, weapon: Weapon): We
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let still = reducedMotion.matches;
   let stage: HTMLElement | null = null;
+  let weapon = first;
   let width = 0;
   let height = 0;
   let cellW = 6;
@@ -512,11 +514,14 @@ export function createWeaponScene(canvas: HTMLCanvasElement, weapon: Weapon): We
   wake();
 
   return {
-    setStage(next) {
-      if (next === stage) return;
+    setStage(next, shown) {
+      if (next === stage && shown === weapon) return;
       stageEvents?.abort();
       stageObserver.disconnect();
       stage = next;
+      weapon = shown;
+      sinceStrike = 9;
+      window.clearTimeout(strikeTimer);
       drag = null;
       lantern = null;
       spin = [0, 0, 0];

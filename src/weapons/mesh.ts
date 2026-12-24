@@ -141,10 +141,10 @@ export class Mesh {
     }
   }
 
-  /** Finishes a weapon, moving its middle to the origin so that it turns around it. */
-  finish({ tips, flames, ...details }: Omit<Weapon, 'triangles'>): Weapon {
+  /** Finishes a weapon, moving its middle, or the given centre, to the origin so that it turns around it. */
+  finish({ tips, flames, centre, ...details }: Omit<Weapon, 'triangles'> & { centre?: Point }): Weapon {
     const points = this.triangles.filter(triangle => !triangle.loose).flatMap(({ a, b, c }) => [a, b, c]);
-    const middle = [0, 1].map(axis => {
+    const middle = centre ?? [0, 1].map(axis => {
       const values = points.map(point => point[axis]);
       return (Math.min(...values) + Math.max(...values)) / 2;
     });

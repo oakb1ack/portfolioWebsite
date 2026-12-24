@@ -10,6 +10,7 @@ import { NotFoundPage } from './components/NotFoundPage';
 import { posts, siteOrigin } from 'virtual:blog-posts';
 import { updatePageMetadata } from './data/pageMetadata';
 import { site } from './data/site';
+import { laser } from './weapons/laser';
 import { music } from './data/music';
 import { pageFor } from './data/routes';
 import { useChapterNavigation } from './hooks/useChapterNavigation';
@@ -77,10 +78,10 @@ export default function App() {
 
   return (
     <>
-    <div className={`title-screen tartarus-screen${isContentPage ? ' about-screen' : ''}${isExperience ? ' experience-screen' : ''}${isBlog || isMissing ? ' blog-screen' : ''}`} inert={phase !== 'idle'} data-transition-phase={phase}>
-      <ArtworkBackground stage={weaponStage} />
+    <div className={`title-screen tartarus-screen${isContentPage ? ' about-screen' : ''}${isAbout ? ' moonlit-screen' : ''}${isExperience ? ' experience-screen' : ''}${isBlog || isMissing ? ' blog-screen' : ''}`} inert={phase !== 'idle'} data-transition-phase={phase}>
+      <ArtworkBackground stage={weaponStage} shown={isAbout ? laser : undefined} />
       <div className="screen-shade" aria-hidden="true" />
-      {isAbout ? <AboutPage headingRef={pageHeading} onReturn={event => navigate(event, '/')} /> : isExperience ? <ExperiencePage headingRef={pageHeading} onReturn={event => navigate(event, '/')} /> : isBlog ? <BlogPage key={path} posts={posts} slug={path === '/blog' ? undefined : path.slice('/blog/'.length)} headingRef={pageHeading} onNavigate={navigate} /> : isMissing ? <NotFoundPage headingRef={pageHeading} onReturn={event => navigate(event, '/')} /> : <><main className="main-menu page-enter" key="home">
+      {isAbout ? <AboutPage headingRef={pageHeading} stageRef={setWeaponStage} onReturn={event => navigate(event, '/')} /> : isExperience ? <ExperiencePage headingRef={pageHeading} onReturn={event => navigate(event, '/')} /> : isBlog ? <BlogPage key={path} posts={posts} slug={path === '/blog' ? undefined : path.slice('/blog/'.length)} headingRef={pageHeading} onNavigate={navigate} /> : isMissing ? <NotFoundPage headingRef={pageHeading} onReturn={event => navigate(event, '/')} /> : <><main className="main-menu page-enter" key="home">
         <div className="title-lockup">
           <h1 aria-label={site.name}>
             <span className="title-emblem" aria-hidden="true">

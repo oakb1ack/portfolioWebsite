@@ -33,7 +33,9 @@ test('the cavern stays mounted across navigation and the weapon waits on the men
     await page.getByRole('link', { name: chapter, exact: true }).click();
     await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
     await expect(canvas).toHaveAttribute('data-original-node', 'true');
-    await expect(stageOf(page)).toHaveCount(0);
+    // About shows its own laser there instead.
+    await expect(page.getByRole('button', { name: /photonic crystal laser/ })).toHaveCount(chapter === 'About' ? 1 : 0);
+    await expect(stageOf(page)).toHaveCount(chapter === 'About' ? 1 : 0);
     await page.getByRole('link', { name: 'Return to menu' }).click();
     await expect(stageOf(page)).toHaveCount(1);
   }
