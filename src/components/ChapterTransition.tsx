@@ -1,11 +1,10 @@
 import type { RefObject } from 'react';
 import type { ChapterPhase } from '../hooks/useChapterNavigation';
 
-/** The canvas for the decoding wall, which useChapterNavigation draws on. */
-export function ChapterTransition({ wallRef, phase, direction }: {
-  wallRef: RefObject<HTMLCanvasElement | null>;
+/** The canvas for the smoke between pages, which useChapterNavigation draws on. */
+export function ChapterTransition({ canvasRef, phase }: {
+  canvasRef: RefObject<HTMLCanvasElement | null>;
   phase: ChapterPhase;
-  direction: 'forward' | 'backward';
 }) {
-  return <canvas ref={wallRef} className="chapter-wall" aria-hidden="true" data-phase={phase} data-direction={direction} />;
+  return <canvas ref={canvasRef} className="chapter-smoke" aria-hidden="true" data-phase={phase} />;
 }

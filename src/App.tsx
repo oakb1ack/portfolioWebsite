@@ -21,10 +21,8 @@ const chapters = [
   { id: 'experience', label: 'Experience', caption: 'A record of the journey so far' },
   { id: 'blog', label: 'Blog', caption: 'Notes from the journey' },
 ] as const;
-const articleTitle = (path: string) => posts.find(post => `/blog/${post.slug}` === path)?.title;
-
 export default function App() {
-  const { path, phase, direction, wallRef, goTo } = useChapterNavigation(articleTitle);
+  const { path, phase, canvasRef, goTo } = useChapterNavigation();
   const [soundEnabled, setSoundEnabled] = useState(false);
   const page = pageFor(path);
   const isAbout = page === 'about';
@@ -79,7 +77,7 @@ export default function App() {
 
   return (
     <>
-    <div className={`title-screen tartarus-screen${isContentPage ? ' about-screen' : ''}${isExperience ? ' experience-screen' : ''}${isBlog || isMissing ? ' blog-screen' : ''}`} inert={phase !== 'idle'} data-transition-phase={phase} data-transition-direction={direction}>
+    <div className={`title-screen tartarus-screen${isContentPage ? ' about-screen' : ''}${isExperience ? ' experience-screen' : ''}${isBlog || isMissing ? ' blog-screen' : ''}`} inert={phase !== 'idle'} data-transition-phase={phase}>
       <ArtworkBackground stage={weaponStage} />
       <div className="screen-shade" aria-hidden="true" />
       {isAbout ? <AboutPage headingRef={pageHeading} onReturn={event => navigate(event, '/')} /> : isExperience ? <ExperiencePage headingRef={pageHeading} onReturn={event => navigate(event, '/')} /> : isBlog ? <BlogPage key={path} posts={posts} slug={path === '/blog' ? undefined : path.slice('/blog/'.length)} headingRef={pageHeading} onNavigate={navigate} /> : isMissing ? <NotFoundPage headingRef={pageHeading} onReturn={event => navigate(event, '/')} /> : <><main className="main-menu page-enter" key="home">
@@ -115,7 +113,7 @@ export default function App() {
       </footer>
       <p className="screen-credits">Music: <a href={music.source} target="_blank" rel="noreferrer">{music.title} — {music.artist} (incompetech.com)</a> · <a href={music.licenseUrl} target="_blank" rel="noreferrer">{music.license}</a></p>
     </div>
-    <ChapterTransition wallRef={wallRef} phase={phase} direction={direction} />
+    <ChapterTransition canvasRef={canvasRef} phase={phase} />
     <TransitionSound enabled={soundEnabled} phase={phase} />
     </>
   );
