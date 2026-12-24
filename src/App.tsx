@@ -81,7 +81,7 @@ export default function App() {
 
   return (
     <>
-    <div className={`title-screen tartarus-screen${isContentPage ? ' about-screen' : ''}${isAbout || isExperience ? ' moonlit-screen' : ''}${isExperience ? ' experience-screen' : ''}${isBlog || isMissing ? ' blog-screen' : ''}`} inert={phase !== 'idle'} data-transition-phase={phase}>
+    <div className={`title-screen tartarus-screen${isContentPage ? ' about-screen moonlit-screen' : ''}${isExperience ? ' experience-screen' : ''}${isBlog || isMissing ? ' blog-screen' : ''}`} inert={phase !== 'idle'} data-transition-phase={phase}>
       <ArtworkBackground stage={weaponStage} shown={isAbout ? laser : isExperience ? experienceModel : undefined} />
       <div className="screen-shade" aria-hidden="true" />
       {isAbout ? <AboutPage headingRef={pageHeading} stageRef={setWeaponStage} onReturn={event => navigate(event, '/')} /> : isExperience ? <ExperiencePage headingRef={pageHeading} stageRef={setWeaponStage} model={experienceModel} onModelChange={setExperienceModel} onReturn={event => navigate(event, '/')} /> : isBlog ? <BlogPage key={path} posts={posts} slug={path === '/blog' ? undefined : path.slice('/blog/'.length)} headingRef={pageHeading} onNavigate={navigate} /> : isMissing ? <NotFoundPage headingRef={pageHeading} onReturn={event => navigate(event, '/')} /> : <><main className="main-menu page-enter" key="home">

@@ -18,7 +18,7 @@ function articleHeadings() {
     const used = new Set();
     const text = node => typeof node.value === 'string' ? node.value : (node.children ?? []).map(text).join('');
     const walk = node => {
-      if (node.type === 'element' && ['h2', 'h3'].includes(node.tagName)) {
+      if (node.type === 'element' && ['h2', 'h3'].includes(node.tagName) && node.properties?.id !== 'footnote-label') {
         const title = text(node).trim();
         const base = `note-${title.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'section'}`;
         let id = base;
@@ -43,6 +43,8 @@ const processor = unified()
   .use(remarkRehype)
   .use(rehypeSanitize, {
     ...defaultSchema,
+    // remark-rehype already prefixes footnote ids, and a second prefix would break their links.
+    clobberPrefix: '',
     attributes: {
       ...defaultSchema.attributes,
       code: [...(defaultSchema.attributes.code ?? []), ['className', /^language-./, 'math-inline', 'math-display']],

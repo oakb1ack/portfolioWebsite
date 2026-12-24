@@ -50,6 +50,15 @@ test('section links keep unique targets for duplicate headings and formatted tit
   for (const heading of post.headings) assert.ok(post.html.includes(`id="${heading.id}"`));
 });
 
+test('footnotes link to their note and back, and stay out of the section list', async () => {
+  const post = await compilePost(source('', '## Start\n\nA claim.[^1]\n\n[^1]: The source.'), 'footnotes.md');
+  const targets = [...post.html.matchAll(/href="#([^"]+)"/g)].map(match => match[1]);
+  assert.equal(targets.length, 2);
+  for (const id of targets) assert.ok(post.html.includes(`id="${id}"`), id);
+  assert.match(post.html, /id="footnote-label"/);
+  assert.deepEqual(post.headings.map(heading => heading.title), ['Start']);
+});
+
 test('discovers new files, sorts newest first, and keeps drafts out of RSS', async t => {
   const directory = await mkdtemp(path.join(tmpdir(), 'portfolio-blog-test-'));
   t.after(async () => {
@@ -74,7 +83,8 @@ test('production HTML contains article content and sharing metadata before JavaS
   const index = await readFile(new URL('../dist/blog/index.html', import.meta.url), 'utf8');
   const missing = await readFile(new URL('../dist/blog/404/index.html', import.meta.url), 'utf8');
   const feed = await readFile(new URL('../dist/rss.xml', import.meta.url), 'utf8');
-  assert.match(article, /<p>Welcome to the portfolio\.<\/p>/);
+  assert.match(article, /<h1[^>]*>Portfolio<\/h1>/);
+  assert.doesNotMatch(article, /Left blank for now/);
   assert.match(article, /<meta property="og:type" content="article">/);
   assert.match(article, /<link rel="canonical" href="https?:\/\/[^" ]+\/blog\/portfolio">/);
   assert.match(article, /<meta property="article:published_time"/);

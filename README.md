@@ -46,6 +46,7 @@ in the GitHub branch protection rule or ruleset for `main` after its first run.
 Posts require YAML fields: `title`, `date` (quoted `YYYY-MM-DD`), `description`,
 `tags` (a list), and `draft` (a boolean). Preview drafts with `npm run dev`.
 Set `draft: false` to publish; keep published filenames stable.
+The text can use tables, code blocks, math (`$x^2$`) and footnotes (`[^1]`).
 
 ## Credits
 
