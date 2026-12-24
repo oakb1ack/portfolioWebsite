@@ -1,16 +1,21 @@
 import { useEffect, useRef } from 'react';
 import { artwork } from '../data/artwork';
-import { createSpearScene } from '../spear/scene';
-import type { SpearScene } from '../spear/scene';
+import { chooseWeapon } from '../weapons';
+import { createWeaponScene } from '../weapons/scene';
+import type { WeaponScene } from '../weapons/scene';
 
-/** The ASCII cavern. The spear appears only while a stage element is given. */
+// Chosen once per page load, so it stays the same while moving between pages.
+const weapon = chooseWeapon();
+export const weaponLabel = `${weapon.name}, ${weapon.epithet.replace('The', 'the')}`;
+
+/** The ASCII cavern. The weapon appears only while a stage element is given. */
 export function ArtworkBackground({ stage }: { stage: HTMLElement | null }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const scene = useRef<SpearScene | null>(null);
+  const scene = useRef<WeaponScene | null>(null);
 
   useEffect(() => {
     if (!canvas.current) return;
-    scene.current = createSpearScene(canvas.current);
+    scene.current = createWeaponScene(canvas.current, weapon);
     return () => {
       scene.current?.destroy();
       scene.current = null;
@@ -23,7 +28,8 @@ export function ArtworkBackground({ stage }: { stage: HTMLElement | null }) {
 
 export function ArtworkCaption() {
   return <aside className="artwork-controls" aria-label="Background artwork">
-    <p className="artwork-location">{artwork.title}</p>
+    <p className="artwork-location">{weapon.name}</p>
+    <p className="artwork-epithet">{weapon.epithet}</p>
     <p className="artwork-hint">{artwork.hint}</p>
     <a className="artwork-credit" href={artwork.source} target="_blank" rel="noreferrer">{artwork.credit}</a>
   </aside>;

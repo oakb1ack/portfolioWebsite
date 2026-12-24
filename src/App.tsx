@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent } from 'react';
-import { ArtworkBackground, ArtworkCaption } from './components/ArtworkBackground';
+import { ArtworkBackground, ArtworkCaption, weaponLabel } from './components/ArtworkBackground';
 import { MusicPlayer } from './components/MusicPlayer';
 import { UtilityIcon } from './components/UtilityIcon';
 import { CrimsonBranch, DialogueDetails } from './components/DialogueDetails';
@@ -30,7 +30,7 @@ export default function App() {
   const isBlog = page === 'blog';
   const isMissing = page === 'not-found';
   const isContentPage = page !== 'home';
-  const [spearStage, setSpearStage] = useState<HTMLElement | null>(null);
+  const [weaponStage, setWeaponStage] = useState<HTMLElement | null>(null);
   const [selected, setSelected] = useState(0);
   const menu = useRef<HTMLElement>(null);
   const pageHeading = useRef<HTMLHeadingElement>(null);
@@ -78,7 +78,7 @@ export default function App() {
   return (
     <>
     <div className={`title-screen tartarus-screen${isContentPage ? ' about-screen' : ''}${isExperience ? ' experience-screen' : ''}${isBlog || isMissing ? ' blog-screen' : ''}`} inert={phase !== 'idle'} data-transition-phase={phase} data-transition-direction={direction}>
-      <ArtworkBackground stage={spearStage} />
+      <ArtworkBackground stage={weaponStage} />
       <div className="screen-shade" aria-hidden="true" />
       {isAbout ? (
         <main className="about-page" key="about">
@@ -140,8 +140,8 @@ export default function App() {
           <p className="menu-caption" aria-live="polite">{chapters[selected].caption}</p>
         </nav>
       </main>
-      <div ref={setSpearStage} className="spear-stage" role="button" tabIndex={0}
-        aria-label="Varatha, the Eternal Spear. Use the arrow keys to spin it and Enter to thrust." />
+      <div ref={setWeaponStage} className="weapon-stage" role="button" tabIndex={0}
+        aria-label={`${weaponLabel}. Use the arrow keys to spin it and Enter to strike.`} />
       <ArtworkCaption /></>}
       <footer className="screen-footer">
         <div className="footer-tools">

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 
-const stageOf = (page: Page) => page.locator('.spear-stage');
+const stageOf = (page: Page) => page.locator('.weapon-stage');
 
 /** The current contents of the canvas. */
 const picture = (canvas: Locator) => canvas.evaluate((element: HTMLCanvasElement) => element.toDataURL());
@@ -19,7 +19,7 @@ async function openPoint(page: Page) {
   return point!;
 }
 
-test('the cavern stays mounted across navigation and the spear waits on the menu', async ({ page }) => {
+test('the cavern stays mounted across navigation and the weapon waits on the menu', async ({ page }) => {
   const requestedArt: string[] = [];
   page.on('request', request => {
     if (new URL(request.url()).pathname.startsWith('/art/')) requestedArt.push(request.url());
@@ -43,10 +43,10 @@ test('the cavern stays mounted across navigation and the spear waits on the menu
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test('the menu, spear and caption fit within the screen', async ({ page }) => {
+test('the menu, weapon and caption fit within the screen', async ({ page }) => {
   await page.goto('/');
   // The screen clips its overflow, so check each part rather than the page width.
-  for (const selector of ['.title-lockup', '.menu', '.spear-stage', '.artwork-controls', '.screen-footer']) {
+  for (const selector of ['.title-lockup', '.menu', '.weapon-stage', '.artwork-controls', '.screen-footer']) {
     const box = (await page.locator(selector).boundingBox())!;
     expect(box.x, selector).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width, selector).toBeLessThanOrEqual(page.viewportSize()!.width);
@@ -60,7 +60,7 @@ test('the scene animates by default', async ({ page }) => {
   await expect.poll(async () => await picture(canvas) !== before).toBe(true);
 });
 
-test('reduced motion holds the spear still until it is dragged or turned by key', async ({ page }) => {
+test('reduced motion holds the weapon still until it is dragged or turned by key', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const canvas = page.locator('.artwork-background canvas');
@@ -94,3 +94,38 @@ test('missing canvas support does not block the portfolio', async ({ page }) => 
   await page.getByRole('link', { name: 'Return to menu' }).click();
   await expect(page.getByRole('link', { name: 'Experience', exact: true })).toBeFocused();
 });
+
+test('every reload brings a different weapon, which then stays between pages', async ({ page }) => {
+  const name = page.locator('.artwork-location');
+  await page.goto('/');
+  let previous = await name.textContent();
+  for (let visit = 0; visit < 6; visit++) {
+    await page.reload();
+    await expect(name).not.toHaveText(previous!);
+    previous = await name.textContent();
+  }
+  await page.getByRole('link', { name: 'About', exact: true }).click();
+  await page.getByRole('link', { name: 'Return to menu' }).click();
+  await expect(name).toHaveText(previous!);
+});
+
+for (const [id, name] of [['spear', 'Varatha'], ['axe', 'Zorephet'], ['torches', 'Ygnium'], ['shield', 'Aegis'], ['bow', 'Coronacht']]) {
+  test(`the ${id} is drawn, named and can strike`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(`/?weapon=${id}`);
+    await expect(page.locator('.artwork-location')).toHaveText(name);
+    await expect(stageOf(page)).toHaveAccessibleName(new RegExp(`^${name}, the `));
+    // Only the weapon is bright enough to count; the cavern behind it is dim.
+    const brightPixels = await page.locator('.artwork-background canvas').evaluate((element: HTMLCanvasElement) => {
+      const { data } = element.getContext('2d')!.getImageData(0, 0, element.width, element.height);
+      let count = 0;
+      for (let i = 0; i < data.length; i += 4) if (data[i + 2] > 180) count++;
+      return count;
+    });
+    expect(brightPixels).toBeGreaterThan(300);
+    await stageOf(page).press('Enter');
+    await page.waitForTimeout(600);
+    expect(errors).toEqual([]);
+  });
+}

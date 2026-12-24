@@ -1,4 +1,4 @@
-import type { Vec3 } from './model';
+import type { Vec3 } from './mesh';
 
 /** Unit quaternion, stored as x, y, z, w. */
 export type Quaternion = [number, number, number, number];

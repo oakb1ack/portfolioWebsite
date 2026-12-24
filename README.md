@@ -49,7 +49,8 @@ Set `draft: false` to publish; keep published filenames stable.
 
 ## Credits
 
-ASCII spear and cavern: drawn in code in `src/spear`, modelled on Varatha from Hades by Supergiant Games.
+ASCII weapons and cavern: drawn in code in `src/weapons`, modelled on Hades and Hades II by Supergiant Games.
+A random weapon loads each time; add `?weapon=axe` (or `spear`, `torches`, `shield`, `bow`) to pick one.
 Earlier background images: [sources and reuse details](public/art/ARTWORK.md).
 Music: “Long Note Two” by Kevin MacLeod: [license and credits](public/music/MUSIC.md).
 This is an independent personal portfolio inspired by Hades.
