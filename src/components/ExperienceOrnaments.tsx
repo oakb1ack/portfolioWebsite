@@ -1,3 +1,21 @@
+export function CrimsonBranch() {
+  return (
+    <svg className="dialogue-branch" viewBox="0 0 70 126" fill="none" aria-hidden="true">
+      <path d="M32 117C20 83 26 48 52 13" stroke="#0b100b" strokeWidth="9" />
+      <g stroke="#0b100b" strokeWidth="3" strokeLinejoin="round">
+        <path d="M32 103C10 96 8 82 5 67C21 72 29 82 32 103Z" fill="#a83423" />
+        <path d="M29 86C39 63 50 62 62 57C59 75 47 85 29 86Z" fill="#d24829" />
+        <path d="M29 74C11 65 12 51 11 37C26 47 31 58 29 74Z" fill="#bc3825" />
+        <path d="M34 58C44 38 57 36 67 33C61 50 50 57 34 58Z" fill="#e3512c" />
+        <path d="M40 45C25 34 27 21 29 9C40 20 44 32 40 45Z" fill="#cd4225" />
+        <path d="M46 29C46 13 56 8 64 3C64 16 57 25 46 29Z" fill="#e35b2f" />
+        <path d="M33 108C42 97 50 96 58 96C52 107 43 111 33 108Z" fill="#ac3a25" />
+      </g>
+      <path d="M32 117C23 84 29 49 52 13" stroke="#e88743" strokeWidth="2" />
+    </svg>
+  );
+}
+
 export function CodexDivider() {
   return (
     <div className="experience-rule" aria-hidden="true">
