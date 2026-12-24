@@ -3,7 +3,7 @@ import type { KeyboardEvent, MouseEvent } from 'react';
 import { ArtworkBackground, ArtworkCaption, weaponLabel } from './components/ArtworkBackground';
 import { MusicPlayer } from './components/MusicPlayer';
 import { UtilityIcon } from './components/UtilityIcon';
-import { CrimsonBranch, DialogueDetails } from './components/DialogueDetails';
+import { AboutPage } from './components/AboutPage';
 import { ExperiencePage } from './components/ExperiencePage';
 import { BlogPage } from './components/BlogPage';
 import { NotFoundPage } from './components/NotFoundPage';
@@ -82,46 +82,7 @@ export default function App() {
     <div className={`title-screen tartarus-screen${isContentPage ? ' about-screen' : ''}${isExperience ? ' experience-screen' : ''}${isBlog || isMissing ? ' blog-screen' : ''}`} inert={phase !== 'idle'} data-transition-phase={phase} data-transition-direction={direction}>
       <ArtworkBackground stage={weaponStage} />
       <div className="screen-shade" aria-hidden="true" />
-      {isAbout ? (
-        <main className="about-page" key="about">
-          <div className="about-navigation">
-            <a className="back-button" href="/" onClick={event => navigate(event, '/')}>← Return to menu</a>
-            <span className="about-page-label">About</span>
-          </div>
-          <article className="about-dialogue" aria-labelledby="about-name">
-            <header className="about-speaker">
-              <CrimsonBranch />
-              <h1 id="about-name" ref={pageHeading} tabIndex={-1}>{site.name}</h1>
-              <p>Mathematics &amp; Electrical Engineering</p>
-            </header>
-            <div className="about-dialogue-body">
-              <DialogueDetails />
-              <p className="about-intro">I’m Ali. I study mathematics and electrical engineering at the University of Texas at Arlington.</p>
-              <p>I’m interested in how mathematical models connect to physical systems, and in building reliable software around those ideas.</p>
-              <section className="about-currently" aria-labelledby="about-currently-title">
-                <div className="about-currently-heading">
-                  <h2 id="about-currently-title">Currently</h2>
-                  <span>Updated <time dateTime="2026-10">October 2026</time></span>
-                </div>
-                <dl className="about-currently-list">
-                  <div>
-                    <dt>Working on</dt>
-                    <dd>Personal projects</dd>
-                  </div>
-                  <div>
-                    <dt>Watching</dt>
-                    <dd>Vinland Saga</dd>
-                  </div>
-                </dl>
-              </section>
-              <div className="about-dialogue-actions">
-                <a className="about-resume" href={site.resumeHref} target="_blank" rel="noreferrer">Read my résumé</a>
-                <a className="about-hello" href={`mailto:${site.email}`}>Say hello</a>
-              </div>
-            </div>
-          </article>
-        </main>
-      ) : isExperience ? <ExperiencePage headingRef={pageHeading} onReturn={event => navigate(event, '/')} /> : isBlog ? <BlogPage key={path} posts={posts} slug={path === '/blog' ? undefined : path.slice('/blog/'.length)} headingRef={pageHeading} onNavigate={navigate} /> : isMissing ? <NotFoundPage headingRef={pageHeading} onReturn={event => navigate(event, '/')} /> : <><main className="main-menu page-enter" key="home">
+      {isAbout ? <AboutPage headingRef={pageHeading} onReturn={event => navigate(event, '/')} /> : isExperience ? <ExperiencePage headingRef={pageHeading} onReturn={event => navigate(event, '/')} /> : isBlog ? <BlogPage key={path} posts={posts} slug={path === '/blog' ? undefined : path.slice('/blog/'.length)} headingRef={pageHeading} onNavigate={navigate} /> : isMissing ? <NotFoundPage headingRef={pageHeading} onReturn={event => navigate(event, '/')} /> : <><main className="main-menu page-enter" key="home">
         <div className="title-lockup">
           <h1 aria-label={site.name}>
             <span className="title-emblem" aria-hidden="true">

@@ -39,7 +39,7 @@ test('controls pulse gold and clicking produces a slash while navigation still w
   await expect(page.locator('.stygius-effects span')).toHaveCount(0);
   await expect(page.locator('html')).not.toHaveAttribute('data-cursor-pressed');
 
-  const text = page.locator('.about-dialogue p').first();
+  const text = page.locator('.about-intro');
   await text.click();
   await expect(text).toHaveCSS('cursor', 'text');
   await expect(page.locator('.stygius-effects span')).toHaveCount(0);

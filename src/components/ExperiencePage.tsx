@@ -1,7 +1,6 @@
 ﻿import type { MouseEventHandler, RefObject } from 'react';
 import { experiences } from '../data/experience';
-import { CrimsonBranch } from './DialogueDetails';
-import { CodexDivider, RecordCorners, StatusSigil } from './ExperienceOrnaments';
+import { CodexDivider, CrimsonBranch, RecordCorners, StatusSigil } from './ExperienceOrnaments';
 
 export function ExperiencePage({ headingRef, onReturn }: {
   headingRef: RefObject<HTMLHeadingElement | null>;

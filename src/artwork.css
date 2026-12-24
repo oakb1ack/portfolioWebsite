@@ -10,8 +10,8 @@
   -webkit-touch-callout: none;
 }
 /* Outranks the sword cursor used by other controls. */
-:root .title-screen .weapon-stage { cursor: grab; }
-:root .title-screen .weapon-stage:active { cursor: grabbing; }
+:root .title-screen :is(.weapon-stage, .pendulum-stage) { cursor: grab; }
+:root .title-screen :is(.weapon-stage, .pendulum-stage):active { cursor: grabbing; }
 .title-screen:not(.about-screen) .screen-shade {
   background: linear-gradient(90deg, #03060cb3, #060c1466 36%, transparent 56%), linear-gradient(0deg, #02050acc, transparent 24%);
 }
@@ -46,8 +46,8 @@
 }
 .tartarus-screen .music-toggle { color: #a9bbd1; }
 .tartarus-screen .music-toggle:is(:hover, [aria-pressed="true"]) { color: #d3e6ff; }
-.tartarus-screen :is(button, a, .weapon-stage):focus-visible { outline-color: #9ecbff; }
-.weapon-stage:focus-visible { outline: 2px solid; outline-offset: -4px; }
+.tartarus-screen :is(button, a, .weapon-stage, .pendulum-stage):focus-visible { outline-color: #9ecbff; }
+:is(.weapon-stage, .pendulum-stage):focus-visible { outline: 2px solid; outline-offset: -4px; }
 
 @media (max-width: 800px) {
   /* No room beside the menu, so the weapon floats behind it and takes drags between the links. */
