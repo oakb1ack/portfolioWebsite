@@ -41,7 +41,7 @@ export function blogPlugin(): Plugin {
       metadata.published ? `<meta property="article:published_time" content="${metadata.published}T00:00:00Z">` : '',
     ].join('\n    ');
     let html = template.replace(/<title>[\s\S]*?<\/title>/, '').replace(/<meta\s+name="description"[\s\S]*?>/, '').replace('</head>', `${head}\n  </head>`);
-    if (content) html = html.replace('<div id="root"></div>', `<div id="root"><div class="title-screen about-screen blog-screen">${content}</div></div>`);
+    if (content) html = html.replace('<div id="root"></div>', `<div id="root"><div class="title-screen tartarus-screen about-screen moonlit-screen blog-screen">${content}</div></div>`);
     return html;
   }
 

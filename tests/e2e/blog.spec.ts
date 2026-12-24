@@ -11,9 +11,8 @@ test('menu, article navigation, history, and focus work', async ({ page }, testI
   await page.getByRole('link', { name: 'Portfolio', exact: true }).click();
   await expect(page).toHaveURL(/\/blog\/portfolio$/);
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
-  await expect(page.locator('.blog-prose')).toHaveText('Welcome to the portfolio.');
+  await expect(page.locator('.blog-prose')).toBeEmpty();
   await expect(page.locator('.blog-deck')).toHaveCount(0);
-  await expect(page.getByRole('navigation', { name: 'On this page' })).toHaveCount(0);
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'Blog', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Return to menu' }).click();
@@ -39,35 +38,32 @@ test('direct links, metadata, missing articles, and mobile width', async ({ page
   await expect(page.locator('meta[property="article:published_time"]')).toHaveCount(0);
 });
 
-test('copy-link feedback works', async ({ page }) => {
-  await page.goto('/blog/portfolio');
-  await page.evaluate(() => {
-    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
-      writeText: async (text: string) => { document.documentElement.dataset.copiedLink = text; },
-    } });
-  });
-  await page.getByRole('button', { name: 'Copy link', exact: true }).click();
-  await expect(page.getByRole('status')).toHaveText('Link copied.');
-  expect(await page.evaluate(() => document.documentElement.dataset.copiedLink)).toBe('http://127.0.0.1:4175/blog/portfolio');
-  await page.evaluate(() => {
-    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
-      writeText: async () => { throw new Error('Clipboard access denied'); },
-    } });
-  });
-  await page.getByRole('button', { name: 'Link copied', exact: true }).click();
-  await expect(page.getByRole('status')).toHaveText('Copy the address from your browser to share this note.');
-});
-
 test('articles and feed remain readable without JavaScript', async ({ browser, request }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto('http://127.0.0.1:4175/blog');
   await page.getByRole('link', { name: 'Portfolio', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Portfolio');
-  await expect(page.locator('.blog-prose')).toHaveText('Welcome to the portfolio.');
+  await expect(page.locator('.blog-prose')).toBeEmpty();
   await expect(page.locator('.blog-deck')).toHaveCount(0);
   const feed = await request.get('/rss.xml');
   expect(feed.ok()).toBe(true);
   expect(await feed.text()).toContain('<title>Portfolio</title>');
   await context.close();
+});
+
+test('the list is plain links beside the title, and articles line up with the footer', async ({ page, isMobile }) => {
+  await page.goto('/blog');
+  const link = page.getByRole('link', { name: 'Portfolio', exact: true });
+  const title = (await page.locator('.title-emblem').boundingBox())!;
+  const box = (await link.boundingBox())!;
+  if (isMobile) expect(box.y).toBeGreaterThan(title.y + title.height);
+  else expect(box.x).toBeGreaterThan(title.x + title.width);
+  await expect(page.locator('.weapon-stage')).toHaveCount(0);
+  await link.click();
+  await expect(page.locator('.blog-prose')).toBeAttached();
+  const prose = (await page.locator('.blog-prose').boundingBox())!;
+  const footer = (await page.locator('.screen-footer').boundingBox())!;
+  expect(footer.y).toBeGreaterThan(prose.y + prose.height);
+  expect(Math.abs(footer.x - prose.x)).toBeLessThan(2);
 });

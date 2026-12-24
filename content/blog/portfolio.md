@@ -6,4 +6,4 @@ tags: []
 draft: false
 ---
 
-Welcome to the portfolio.
+<!-- Left blank for now. Comments like this one are not shown. -->

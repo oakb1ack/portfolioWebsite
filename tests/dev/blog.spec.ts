@@ -11,7 +11,7 @@ test('development server loads the menu and blog without import errors', async (
   await page.getByRole('link', { name: 'Portfolio', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Portfolio');
   await page.reload();
-  await expect(page.locator('.blog-prose')).toHaveText('Welcome to the portfolio.');
+  await expect(page.locator('.blog-prose')).toBeEmpty();
   expect(errors).toEqual([]);
 });
 

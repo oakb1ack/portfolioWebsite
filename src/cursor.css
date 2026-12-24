@@ -65,7 +65,7 @@
 
   body { cursor: var(--cursor-default); }
 
-  :where(p, h1, h2, h3, h4, h5, h6, li, dt, dd, blockquote, pre, code, figcaption, th, td, label, .blog-paper, [contenteditable="true"], input, textarea) {
+  :where(p, h1, h2, h3, h4, h5, h6, li, dt, dd, blockquote, pre, code, figcaption, th, td, label, .blog-prose, [contenteditable="true"], input, textarea) {
     cursor: text;
   }
 
