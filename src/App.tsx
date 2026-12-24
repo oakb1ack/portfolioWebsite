@@ -21,8 +21,10 @@ const chapters = [
   { id: 'experience', label: 'Experience', caption: 'A record of the journey so far' },
   { id: 'blog', label: 'Blog', caption: 'Notes from the journey' },
 ] as const;
+const articleTitle = (path: string) => posts.find(post => `/blog/${post.slug}` === path)?.title;
+
 export default function App() {
-  const { path, phase, direction, destination, curtain, goTo } = useChapterNavigation();
+  const { path, phase, direction, wallRef, goTo } = useChapterNavigation(articleTitle);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const page = pageFor(path);
   const isAbout = page === 'about';
@@ -152,7 +154,7 @@ export default function App() {
       </footer>
       <p className="screen-credits">Music: <a href={music.source} target="_blank" rel="noreferrer">{music.title} — {music.artist} (incompetech.com)</a> · <a href={music.licenseUrl} target="_blank" rel="noreferrer">{music.license}</a></p>
     </div>
-    <ChapterTransition curtainRef={curtain} phase={phase} direction={direction} destination={destination} articleTitle={posts.find(post => `/blog/${post.slug}` === destination)?.title} />
+    <ChapterTransition wallRef={wallRef} phase={phase} direction={direction} />
     <TransitionSound enabled={soundEnabled} phase={phase} />
     </>
   );

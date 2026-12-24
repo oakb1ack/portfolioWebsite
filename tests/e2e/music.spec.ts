@@ -93,5 +93,5 @@ test('unavailable transition audio does not interrupt navigation or music', asyn
   await page.getByRole('link', { name: 'Blog', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Blog', exact: true })).toBeFocused();
   await expect(page.getByRole('button', { name: 'Pause background music' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.chapter-curtain')).toBeHidden();
+  await expect(page.locator('.chapter-wall')).toBeHidden();
 });
