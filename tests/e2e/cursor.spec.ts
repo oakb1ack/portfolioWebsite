@@ -25,14 +25,24 @@ test('controls pulse gold and clicking produces a slash while navigation still w
   test.skip(isMobile, 'Effects are only enabled for a fine pointer with hover.');
   await page.goto('/');
   const link = page.getByRole('link', { name: 'About', exact: true });
+  // These effects last a fraction of a second, so the page notes them as they appear.
+  const seen = await link.evaluateHandle(element => {
+    const log = { effects: [] as string[], pressedCursor: '' };
+    new MutationObserver(records => {
+      for (const { addedNodes } of records) for (const node of addedNodes)
+        if (node instanceof HTMLElement) log.effects.push(...node.classList);
+      if (document.documentElement.hasAttribute('data-cursor-pressed')) log.pressedCursor ||= getComputedStyle(element).cursor;
+    }).observe(document.documentElement, { attributes: true, childList: true, subtree: true });
+    return log;
+  });
   await link.hover();
-  await expect(page.locator('.stygius-hover-pulse')).toHaveCount(1);
+  await expect.poll(async () => (await seen.jsonValue()).effects).toContain('stygius-hover-pulse');
   await expect(link).toHaveCSS('cursor', /stygius-hover\.svg/);
   await page.mouse.down();
-  await expect(page.locator('.stygius-slash-blade')).toHaveCount(1);
-  await expect(page.locator('.stygius-slash-echo')).toHaveCount(1);
-  await expect(page.locator('html')).toHaveAttribute('data-cursor-pressed', '');
-  await expect(link).toHaveCSS('cursor', /stygius-pressed\.svg/);
+  await expect.poll(async () => (await seen.jsonValue()).pressedCursor).toMatch(/stygius-pressed\.svg/);
+  const { effects } = await seen.jsonValue();
+  for (const part of ['stygius-slash-blade', 'stygius-slash-echo'])
+    expect(effects.filter(name => name === part), part).toHaveLength(1);
   await page.mouse.up();
   await expect(page).toHaveURL(/\/about$/);
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
